@@ -1,6 +1,6 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2023 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
 import { describe, expect, it } from '@jest/globals'
@@ -12,7 +12,7 @@ import {
   IPv4RegExp,
   IPv6RegExp,
   TimeRegExp,
-  UriRegExp
+  UriRegExp,
 } from '../src/regex'
 
 describe('DateRegExp', () => {
@@ -53,6 +53,8 @@ describe('EmailRegExp', () => {
   describe('with correct value', () => {
     it('should return true', () => {
       expect(EmailRegExp.test('quick-test.1337@domain.com')).toBeTruthy()
+      expect(EmailRegExp.test('quick+test@domain.com')).toBeTruthy()
+      expect(EmailRegExp.test('quick.test+1337@domain.com')).toBeTruthy()
     })
   })
 

@@ -1,6 +1,6 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
 import { describe, expect, it } from '@jest/globals'
@@ -786,6 +786,10 @@ describe('SchemaField', () => {
               field.validate('valid.address@mail.com')
             })
               .not.toThrow()
+            expect(() => {
+              field.validate('valid+address@mail.com')
+            })
+              .not.toThrow()
           })
         })
 
@@ -793,6 +797,10 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('invalid@mail')
+            })
+              .toThrow(FieldFormatError)
+            expect(() => {
+              field.validate('valid+address@mail')
             })
               .toThrow(FieldFormatError)
           })
