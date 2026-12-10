@@ -2,16 +2,16 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [
     "import",
-    "jest",
     "oxc",
     "unicorn",
+    "vitest",
     "typescript"
   ],
   "env": {
     "browser": true,
     "es6": true,
-    "jest": true,
-    "node": true
+    "node": true,
+    "vitest": true
   },
   "ignorePatterns": [
     ".idea/",

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 Karl STEIN
  */
 
-import { describe, expect, it } from '@jest/globals'
+import { describe, expect, it } from 'vitest'
 import { ERROR_FIELD_REQUIRED } from '../src/errors'
 import FieldAllowedError from '../src/errors/FieldAllowedError'
 import FieldDeniedError from '../src/errors/FieldDeniedError'
