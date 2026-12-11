@@ -2,16 +2,16 @@ name: Node.js CI
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [ 24, 26 ]
+        node-version: [24, 26]
     steps:
       - uses: actions/checkout@v6
         name: Use Node.js ${{ matrix.node-version }}

@@ -3,14 +3,14 @@
  * Copyright (c) 2026 Karl STEIN
  */
 
+import { FieldMinMax } from '../checks.js'
 import { ERROR_FIELD_MIN } from '../errors.js'
 import FieldError from './FieldError.js'
-import { FieldMinMax } from '../checks.js'
 
 class FieldMinError extends FieldError {
   public min: FieldMinMax
 
-  constructor (field: string, min: FieldMinMax, path: string) {
+  constructor(field: string, min: FieldMinMax, path: string) {
     super(field, path, ERROR_FIELD_MIN)
     Object.setPrototypeOf(this, FieldMinError.prototype)
     this.min = min

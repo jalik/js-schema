@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldAllowedError extends FieldError {
   public allowed: any[]
 
-  constructor (field: string, allowed: any[], path: string) {
+  constructor(field: string, allowed: any[], path: string) {
     super(field, path, ERROR_FIELD_ALLOWED)
     Object.setPrototypeOf(this, FieldAllowedError.prototype)
     this.allowed = allowed

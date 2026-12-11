@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldDeniedError extends FieldError {
   public denied: any[]
 
-  constructor (field: string, denied: any[], path: string) {
+  constructor(field: string, denied: any[], path: string) {
     super(field, path, ERROR_FIELD_DENIED)
     Object.setPrototypeOf(this, FieldDeniedError.prototype)
     this.denied = denied

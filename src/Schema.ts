@@ -4,18 +4,18 @@
  */
 
 import deepExtendModule from '@jalik/deep-extend'
+
 import FieldError from './errors/FieldError.js'
+import FieldResolutionError from './errors/FieldResolutionError.js'
 import FieldUnknownError from './errors/FieldUnknownError.js'
 import ValidationError, { FieldErrors } from './errors/ValidationError.js'
 import SchemaField, { FieldProperties } from './SchemaField.js'
-import FieldResolutionError from './errors/FieldResolutionError.js'
 
 const deepExtendModuleDefault = deepExtendModule as unknown as {
   default?: typeof deepExtendModule.default
 }
-const deepExtend = (
-  deepExtendModuleDefault.default ?? deepExtendModule
-) as unknown as typeof deepExtendModule.default
+const deepExtend = (deepExtendModuleDefault.default ??
+  deepExtendModule) as unknown as typeof deepExtendModule.default
 
 type Fields<K extends string | number | symbol = string> = Record<K, FieldProperties>
 
@@ -36,19 +36,19 @@ export type RequiredFields<F extends Fields> = {
 }
 
 interface ValidateOptions {
-  clean?: boolean;
-  context?: Record<string, unknown>;
-  ignoreMissing?: boolean;
-  ignoreUnknown?: boolean;
-  parse?: boolean;
-  path?: string;
-  removeUnknown?: boolean;
+  clean?: boolean
+  context?: Record<string, unknown>
+  ignoreMissing?: boolean
+  ignoreUnknown?: boolean
+  parse?: boolean
+  path?: string
+  removeUnknown?: boolean
 }
 
 class Schema<F extends Fields = Fields> {
   public fields: SchemaFields<F> = {} as any
 
-  constructor (fields: F) {
+  constructor(fields: F) {
     // Set fields.
     Object.keys(fields).forEach((name: keyof F): void => {
       this.fields[name] = new SchemaField(String(name), fields[name])
@@ -61,13 +61,10 @@ class Schema<F extends Fields = Fields> {
    * @param object
    * @param options
    */
-  clean<T> (
-    object: Record<string, unknown>,
-    options?: { removeUnknown?: boolean }
-  ): T {
+  clean<T>(object: Record<string, unknown>, options?: { removeUnknown?: boolean }): T {
     const opts = {
       removeUnknown: true,
-      ...options
+      ...options,
     }
 
     const clone = deepExtend({}, object)
@@ -85,7 +82,7 @@ class Schema<F extends Fields = Fields> {
   /**
    * Returns a clone of the schema.
    */
-  clone (): Schema<F> {
+  clone(): Schema<F> {
     const fields: Fields = {}
 
     Object.keys(this.fields).forEach((name) => {
@@ -98,7 +95,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a new schema based on current schema.
    * @param newFields
    */
-  extend<NF extends Fields> (newFields: NF): Schema<F & NF> {
+  extend<NF extends Fields>(newFields: NF): Schema<F & NF> {
     const fields: Fields = {}
 
     Object.keys(this.fields).forEach((name) => {
@@ -112,13 +109,13 @@ class Schema<F extends Fields = Fields> {
    * @param object
    * @param options
    */
-  getErrors (
+  getErrors(
     object: Record<string, unknown>,
     options?: {
       clean?: boolean
       parse?: boolean
       removeUnknown?: boolean
-    }
+    },
   ): FieldErrors | undefined {
     let errors
 
@@ -128,7 +125,7 @@ class Schema<F extends Fields = Fields> {
         path: '',
         parse: false,
         removeUnknown: false,
-        ...options
+        ...options,
       })
     } catch (error) {
       if (error instanceof ValidationError) {
@@ -144,14 +141,14 @@ class Schema<F extends Fields = Fields> {
    * Returns a field.
    * @param name
    */
-  getField<N extends keyof F> (name: N): SchemaFields<F>[N] {
+  getField<N extends keyof F>(name: N): SchemaFields<F>[N] {
     return this.fields[name]
   }
 
   /**
    * Returns all fields.
    */
-  getFields (): SchemaFields<F> {
+  getFields(): SchemaFields<F> {
     return this.fields
   }
 
@@ -160,7 +157,7 @@ class Schema<F extends Fields = Fields> {
    * @param object
    * @param options
    */
-  isValid (object: Record<string, unknown>, options?: ValidateOptions): boolean {
+  isValid(object: Record<string, unknown>, options?: ValidateOptions): boolean {
     try {
       this.validate(object, options)
       return true
@@ -173,7 +170,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a sub schema without some fields.
    * @param fieldNames
    */
-  omit<K extends keyof F> (fieldNames: K[]): Schema<Omit<F, K>> {
+  omit<K extends keyof F>(fieldNames: K[]): Schema<Omit<F, K>> {
     const fields: Fields = {}
 
     Object.keys(this.fields).forEach((name) => {
@@ -188,7 +185,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a copy of the object with all fields parsed.
    * @param object
    */
-  parse<T> (object: Record<string, unknown>): T {
+  parse<T>(object: Record<string, unknown>): T {
     const clone = deepExtend({}, object)
 
     Object.keys(clone).forEach((name: string): void => {
@@ -202,7 +199,7 @@ class Schema<F extends Fields = Fields> {
   /**
    * Returns a copy of the schema where all fields are not required.
    */
-  partial (): Schema<PartialFields<F>> {
+  partial(): Schema<PartialFields<F>> {
     const fields: Fields = {}
 
     Object.keys(this.fields).forEach((name) => {
@@ -216,7 +213,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a sub schema from selected fields.
    * @param fieldNames
    */
-  pick<K extends keyof F> (fieldNames: K[]): Schema<Pick<F, K>> {
+  pick<K extends keyof F>(fieldNames: K[]): Schema<Pick<F, K>> {
     const fields: Fields = {}
 
     fieldNames.forEach((name) => {
@@ -231,7 +228,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a copy of the object without unknown fields.
    * @param object
    */
-  removeUnknownFields (object: Record<string, unknown>): Schema<F> {
+  removeUnknownFields(object: Record<string, unknown>): Schema<F> {
     if (object == null) {
       return object
     }
@@ -246,9 +243,9 @@ class Schema<F extends Fields = Fields> {
         clone[name] = (field.getType() as Schema).removeUnknownFields(clone[name])
       } else if (field.getItems()?.type instanceof Schema) {
         if (clone[name] instanceof Array) {
-          clone[name] = clone[name].map((item) => (
-            (field.getItems()?.type as Schema).removeUnknownFields(item)
-          ))
+          clone[name] = clone[name].map((item) =>
+            (field.getItems()?.type as Schema).removeUnknownFields(item),
+          )
         }
       }
     })
@@ -258,7 +255,7 @@ class Schema<F extends Fields = Fields> {
   /**
    * Returns a copy of the schema where all fields are required.
    */
-  required (): Schema<RequiredFields<F>> {
+  required(): Schema<RequiredFields<F>> {
     const fields = {} as Fields
 
     Object.keys(this.fields).forEach((name: string): void => {
@@ -273,7 +270,10 @@ class Schema<F extends Fields = Fields> {
    * @param path (ex: address[country][code])
    * @param syntaxChecked
    */
-  resolveField<T extends SchemaField<FieldProperties>> (path: keyof F | string, syntaxChecked = false): T {
+  resolveField<T extends SchemaField<FieldProperties>>(
+    path: keyof F | string,
+    syntaxChecked = false,
+  ): T {
     const p = path.toString()
     // Removes array indexes from path because we want to resolve field and not data.
     const realPath = p.replace(/\[\d+]/g, '')
@@ -326,9 +326,9 @@ class Schema<F extends Fields = Fields> {
       if (bracketIndex === 0) {
         name = realPath.substring(bracketIndex + 1, bracketEnd)
         // Resolve "field" instead of ".field" if array is followed by a dot.
-        subPath = realPath.substring(bracketEnd + (
-          realPath.substring(bracketEnd + 1, bracketEnd + 2) === '.' ? 2 : 1
-        ))
+        subPath = realPath.substring(
+          bracketEnd + (realPath.substring(bracketEnd + 1, bracketEnd + 2) === '.' ? 2 : 1),
+        )
       } else {
         // ex: "array[a].field" => field: "array", subPath: "[a].field"
         name = realPath.substring(0, bracketIndex)
@@ -350,9 +350,11 @@ class Schema<F extends Fields = Fields> {
       if (type instanceof Schema) {
         return type.resolveField(subPath, true)
       }
-      if (typeof props.items !== 'undefined' &&
+      if (
+        typeof props.items !== 'undefined' &&
         typeof props.items.type !== 'undefined' &&
-        props.items.type instanceof Schema) {
+        props.items.type instanceof Schema
+      ) {
         return props.items.type.resolveField(subPath, true)
       }
     } else if (name in this.fields) {
@@ -368,7 +370,7 @@ class Schema<F extends Fields = Fields> {
    * @param path
    * @throws {FieldUnknownError}
    */
-  throwUnknownFields (object: Record<string, unknown>, path: string): void {
+  throwUnknownFields(object: Record<string, unknown>, path: string): void {
     Object.keys(object).forEach((name: string): void => {
       if (typeof this.fields[name] === 'undefined') {
         throw new FieldUnknownError(name, path)
@@ -382,7 +384,7 @@ class Schema<F extends Fields = Fields> {
    * @param options
    * @throws {ValidationError|FieldUnknownError}
    */
-  validate<T> (object: Record<string, unknown>, options?: ValidateOptions): T {
+  validate<T>(object: Record<string, unknown>, options?: ValidateOptions): T {
     if (object == null) {
       throw new TypeError('cannot validate null object')
     }
@@ -393,7 +395,7 @@ class Schema<F extends Fields = Fields> {
       ignoreUnknown: false,
       parse: false,
       removeUnknown: false,
-      ...options
+      ...options,
     }
 
     // Checks conflicting options.

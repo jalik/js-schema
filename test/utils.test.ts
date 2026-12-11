@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import { computeValue, joinPath } from '../src/utils'
 
 describe('computeValue()', () => {

@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import { ERROR_FIELD_REQUIRED } from '../src/errors'
 import FieldAllowedError from '../src/errors/FieldAllowedError'
 import FieldDeniedError from '../src/errors/FieldDeniedError'
@@ -11,20 +12,20 @@ import FieldError from '../src/errors/FieldError'
 import FieldFormatError from '../src/errors/FieldFormatError'
 import FieldLengthError from '../src/errors/FieldLengthError'
 import FieldMaxError from '../src/errors/FieldMaxError'
+import FieldMaxItemsError from '../src/errors/FieldMaxItemsError'
 import FieldMaxLengthError from '../src/errors/FieldMaxLengthError'
 import FieldMaxWordsError from '../src/errors/FieldMaxWordsError'
 import FieldMinError from '../src/errors/FieldMinError'
+import FieldMinItemsError from '../src/errors/FieldMinItemsError'
 import FieldMinLengthError from '../src/errors/FieldMinLengthError'
 import FieldMinWordsError from '../src/errors/FieldMinWordsError'
+import FieldMultipleOfError from '../src/errors/FieldMultipleOfError'
 import FieldPatternError from '../src/errors/FieldPatternError'
 import FieldRequiredError from '../src/errors/FieldRequiredError'
 import FieldTypeError from '../src/errors/FieldTypeError'
+import FieldUniqueItemsError from '../src/errors/FieldUniqueItemsError'
 import ValidationError from '../src/errors/ValidationError'
 import SchemaField from '../src/SchemaField'
-import FieldUniqueItemsError from '../src/errors/FieldUniqueItemsError'
-import FieldMultipleOfError from '../src/errors/FieldMultipleOfError'
-import FieldMinItemsError from '../src/errors/FieldMinItemsError'
-import FieldMaxItemsError from '../src/errors/FieldMaxItemsError'
 
 describe('SchemaField', () => {
   it('should be importable from package', () => {
@@ -34,7 +35,7 @@ describe('SchemaField', () => {
   describe('clean(any)', () => {
     describe('with clean: Function', () => {
       const field = new SchemaField('field', {
-        clean: (value) => value.trim()
+        clean: (value) => value.trim(),
       })
 
       it('should return the cleaned value', () => {
@@ -156,7 +157,7 @@ describe('SchemaField', () => {
     })
 
     describe('with label: undefined', () => {
-      it('should return field\'s name', () => {
+      it("should return field's name", () => {
         const field = new SchemaField('field', {})
         expect(field.getLabel()).toBe('field')
       })
@@ -375,15 +376,14 @@ describe('SchemaField', () => {
 
     describe('without type', () => {
       const field = new SchemaField('date', {
-        parse (value) {
+        parse(value) {
           const [year, month, day] = value.split('-')
           return new Date(year, parseInt(month, 10) - 1, day)
-        }
+        },
       })
 
       it('should return value using parse function', () => {
-        expect(field.parse<Date>('2018-04-05')?.getTime())
-          .toBe(new Date(2018, 3, 5).getTime())
+        expect(field.parse<Date>('2018-04-05')?.getTime()).toBe(new Date(2018, 3, 5).getTime())
       })
     })
   })
@@ -433,12 +433,13 @@ describe('SchemaField', () => {
 
     describe('with allowed and denied', () => {
       it('should throw TypeError', () => {
-        expect(() => (
-          new SchemaField('field', {
-            allowed: ['red'],
-            denied: ['blue']
-          })
-        )).toThrow(TypeError)
+        expect(
+          () =>
+            new SchemaField('field', {
+              allowed: ['red'],
+              denied: ['blue'],
+            }),
+        ).toThrow(TypeError)
       })
     })
 
@@ -451,8 +452,7 @@ describe('SchemaField', () => {
             it('should not throw FieldAllowedError', () => {
               expect(() => {
                 field.validate(['on'])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -460,8 +460,7 @@ describe('SchemaField', () => {
             it('should throw FieldAllowedError', () => {
               expect(() => {
                 field.validate(['yes'])
-              })
-                .toThrow(FieldAllowedError)
+              }).toThrow(FieldAllowedError)
             })
           })
         })
@@ -471,15 +470,14 @@ describe('SchemaField', () => {
     describe('with check', () => {
       describe('check: Function', () => {
         const field = new SchemaField('field', {
-          check: (value) => value % 2 === 0
+          check: (value) => value % 2 === 0,
         })
 
         describe('with correct value', () => {
           it('should not throw FieldError', () => {
             expect(() => {
               field.validate(2)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -487,8 +485,7 @@ describe('SchemaField', () => {
           it('should throw FieldError', () => {
             expect(() => {
               field.validate(1)
-            })
-              .toThrow(FieldError)
+            }).toThrow(FieldError)
           })
         })
       })
@@ -502,8 +499,7 @@ describe('SchemaField', () => {
           it('should throw FieldDeniedError', () => {
             expect(() => {
               field.validate(['on'])
-            })
-              .toThrow(FieldDeniedError)
+            }).toThrow(FieldDeniedError)
           })
         })
 
@@ -511,8 +507,7 @@ describe('SchemaField', () => {
           it('should not throw FieldDeniedError', () => {
             expect(() => {
               field.validate(['yes'])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -521,15 +516,14 @@ describe('SchemaField', () => {
     describe('with items', () => {
       describe('items.type: "boolean"', () => {
         const field = new SchemaField('field', {
-          items: { type: 'boolean' }
+          items: { type: 'boolean' },
         })
 
         describe('with boolean values', () => {
           it('should not throw ValidationError', () => {
             expect(() => {
               field.validate([true, false])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -544,15 +538,14 @@ describe('SchemaField', () => {
 
       describe('items.type: "number"', () => {
         const field = new SchemaField('field', {
-          items: { type: 'number' }
+          items: { type: 'number' },
         })
 
         describe('with number values', () => {
           it('should not throw ValidationError', () => {
             expect(() => {
               field.validate([0, 1])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -567,15 +560,14 @@ describe('SchemaField', () => {
 
       describe('items.type: "object"', () => {
         const field = new SchemaField('field', {
-          items: { type: 'object' }
+          items: { type: 'object' },
         })
 
         describe('with objects', () => {
           it('should not throw ValidationError', () => {
             expect(() => {
               field.validate([{}, []])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -590,15 +582,14 @@ describe('SchemaField', () => {
 
       describe('items.type: "string"', () => {
         const field = new SchemaField('field', {
-          items: { type: 'string' }
+          items: { type: 'string' },
         })
 
         describe('with string values', () => {
           it('should not throw ValidationError', () => {
             expect(() => {
               field.validate(['a', 'b'])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -620,8 +611,7 @@ describe('SchemaField', () => {
           it('should not throw FieldLengthError', () => {
             expect(() => {
               field.validate([1, 2])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -629,8 +619,7 @@ describe('SchemaField', () => {
           it('should throw FieldLengthError', () => {
             expect(() => {
               field.validate([1])
-            })
-              .toThrow(FieldLengthError)
+            }).toThrow(FieldLengthError)
           })
         })
 
@@ -638,8 +627,7 @@ describe('SchemaField', () => {
           it('should throw FieldLengthError', () => {
             expect(() => {
               field.validate({ length: 1 })
-            })
-              .toThrow(FieldLengthError)
+            }).toThrow(FieldLengthError)
           })
         })
 
@@ -647,8 +635,7 @@ describe('SchemaField', () => {
           it('should not throw FieldLengthError', () => {
             expect(() => {
               field.validate({ length: 2 })
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -656,8 +643,7 @@ describe('SchemaField', () => {
           it('should throw FieldLengthError', () => {
             expect(() => {
               field.validate('x')
-            })
-              .toThrow(FieldLengthError)
+            }).toThrow(FieldLengthError)
           })
         })
 
@@ -665,8 +651,7 @@ describe('SchemaField', () => {
           it('should not throw FieldLengthError', () => {
             expect(() => {
               field.validate('xx')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -682,8 +667,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -691,8 +675,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020/05/13')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -704,8 +687,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2021-01-30T08:00:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -713,8 +695,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13T10:00:00.000')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -722,8 +703,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13T10:00:00-10:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -731,8 +711,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13T23:59:59.999-10:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -740,8 +719,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13T10:00:00Z')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -749,8 +727,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13 10:00:00')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -762,8 +739,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('2021-01-30T08:00:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -771,8 +747,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('2020-05-13 10:00:00')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -784,12 +759,10 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('valid.address@mail.com')
-            })
-              .not.toThrow()
+            }).not.toThrow()
             expect(() => {
               field.validate('valid+address@mail.com')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -797,12 +770,10 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('invalid@mail')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
             expect(() => {
               field.validate('valid+address@mail')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -814,8 +785,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('www.host.com')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -823,8 +793,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('www.invalid_host.com')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -836,8 +805,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('192.168.1.0')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -845,8 +813,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('256.255.255.255')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -858,8 +825,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('ff:ff:ff:ff:ff:ff:ff:ff')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -867,8 +833,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('gf:ff:ff:ff:ff:ff:ff:ff')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -880,8 +845,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('12:30:42-10:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -889,8 +853,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('12:30:42.000-10:00')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -898,8 +861,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('12:30:42Z')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -907,8 +869,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('12:30:42')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -920,8 +881,7 @@ describe('SchemaField', () => {
           it('should not throw FieldFormatError', () => {
             expect(() => {
               field.validate('ftp://ftp.is.co.za/rfc/rfc1808.txt')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -929,8 +889,7 @@ describe('SchemaField', () => {
           it('should throw FieldFormatError', () => {
             expect(() => {
               field.validate('https://www.ietf.org/rfc/ rfc2396.txt')
-            })
-              .toThrow(FieldFormatError)
+            }).toThrow(FieldFormatError)
           })
         })
       })
@@ -947,8 +906,7 @@ describe('SchemaField', () => {
             it('should throw FieldMaxError', () => {
               expect(() => {
                 field.validate(10)
-              })
-                .toThrow(FieldMaxError)
+              }).toThrow(FieldMaxError)
             })
           })
 
@@ -956,8 +914,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxError', () => {
               expect(() => {
                 field.validate(0)
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -965,8 +922,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxError', () => {
               expect(() => {
                 field.validate(-10)
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -976,8 +932,7 @@ describe('SchemaField', () => {
             it('should throw FieldMaxError', () => {
               expect(() => {
                 field.validate([10])
-              })
-                .toThrow(FieldMaxError)
+              }).toThrow(FieldMaxError)
             })
           })
 
@@ -985,8 +940,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxError', () => {
               expect(() => {
                 field.validate([0])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -994,8 +948,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxError', () => {
               expect(() => {
                 field.validate([-10])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1009,8 +962,7 @@ describe('SchemaField', () => {
           it('should throw FieldMaxError', () => {
             expect(() => {
               field.validate(new Date(date.getTime() + 1000))
-            })
-              .toThrow(FieldMaxError)
+            }).toThrow(FieldMaxError)
           })
         })
 
@@ -1018,8 +970,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMaxError', () => {
             expect(() => {
               field.validate(date)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1027,8 +978,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMaxError', () => {
             expect(() => {
               field.validate(new Date(date.getTime() - 1000))
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -1039,7 +989,7 @@ describe('SchemaField', () => {
     describe('with maxItems', () => {
       describe('maxItems: 1', () => {
         const field = new SchemaField('field', {
-          maxItems: 1
+          maxItems: 1,
         })
 
         describe('with null value', () => {
@@ -1078,8 +1028,7 @@ describe('SchemaField', () => {
             it('should throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate('000000')
-              })
-                .toThrow(FieldMaxLengthError)
+              }).toThrow(FieldMaxLengthError)
             })
           })
 
@@ -1087,8 +1036,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate('00000')
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1096,8 +1044,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate('')
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1107,8 +1054,7 @@ describe('SchemaField', () => {
             it('should throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate([0, 0, 0, 0, 0, 0])
-              })
-                .toThrow(FieldMaxLengthError)
+              }).toThrow(FieldMaxLengthError)
             })
           })
 
@@ -1116,8 +1062,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate([0, 0, 0, 0, 0])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1125,8 +1070,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMaxLengthError', () => {
               expect(() => {
                 field.validate([])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1143,8 +1087,7 @@ describe('SchemaField', () => {
           it('should throw FieldMaxWordsError', () => {
             expect(() => {
               field.validate('0 0 0 0 0 0')
-            })
-              .toThrow(FieldMaxWordsError)
+            }).toThrow(FieldMaxWordsError)
           })
         })
 
@@ -1152,8 +1095,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMaxWordsError', () => {
             expect(() => {
               field.validate('0 0 0 0 0')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1161,8 +1103,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMaxWordsError', () => {
             expect(() => {
               field.validate('')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -1179,8 +1120,7 @@ describe('SchemaField', () => {
             it('should throw FieldMinError', () => {
               expect(() => {
                 field.validate(-10)
-              })
-                .toThrow(FieldMinError)
+              }).toThrow(FieldMinError)
             })
           })
 
@@ -1188,8 +1128,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinError', () => {
               expect(() => {
                 field.validate(0)
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1197,8 +1136,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinError', () => {
               expect(() => {
                 field.validate(10)
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1208,8 +1146,7 @@ describe('SchemaField', () => {
             it('should throw FieldMinError', () => {
               expect(() => {
                 field.validate([-10])
-              })
-                .toThrow(FieldMinError)
+              }).toThrow(FieldMinError)
             })
           })
 
@@ -1217,8 +1154,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinError', () => {
               expect(() => {
                 field.validate([0])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1226,8 +1162,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinError', () => {
               expect(() => {
                 field.validate([10])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1241,8 +1176,7 @@ describe('SchemaField', () => {
           it('should throw FieldMinError', () => {
             expect(() => {
               field.validate(new Date(date.getTime() - 1000))
-            })
-              .toThrow(FieldMinError)
+            }).toThrow(FieldMinError)
           })
         })
 
@@ -1250,8 +1184,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMinError', () => {
             expect(() => {
               field.validate(date)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1259,8 +1192,7 @@ describe('SchemaField', () => {
           it('should not throw FieldMinError', () => {
             expect(() => {
               field.validate(new Date(date.getTime() + 1000))
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -1271,7 +1203,7 @@ describe('SchemaField', () => {
     describe('with minItems', () => {
       describe('minItems: 1', () => {
         const field = new SchemaField('field', {
-          minItems: 1
+          minItems: 1,
         })
 
         describe('with null value', () => {
@@ -1310,8 +1242,7 @@ describe('SchemaField', () => {
             it('should throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate('')
-              })
-                .toThrow(FieldMinLengthError)
+              }).toThrow(FieldMinLengthError)
             })
           })
 
@@ -1319,8 +1250,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate('00000')
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1328,8 +1258,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate('000000')
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1339,8 +1268,7 @@ describe('SchemaField', () => {
             it('should throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate([])
-              })
-                .toThrow(FieldMinLengthError)
+              }).toThrow(FieldMinLengthError)
             })
           })
 
@@ -1348,8 +1276,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate([0, 0, 0, 0, 0])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
 
@@ -1357,8 +1284,7 @@ describe('SchemaField', () => {
             it('should not throw FieldMinLengthError', () => {
               expect(() => {
                 field.validate([0, 0, 0, 0, 0, 0])
-              })
-                .not.toThrow()
+              }).not.toThrow()
             })
           })
         })
@@ -1400,7 +1326,7 @@ describe('SchemaField', () => {
     describe('with multipleOf', () => {
       describe('multipleOf: 2', () => {
         const field = new SchemaField('field', {
-          multipleOf: 2
+          multipleOf: 2,
         })
 
         describe('with zero', () => {
@@ -1450,15 +1376,14 @@ describe('SchemaField', () => {
     describe('with pattern', () => {
       describe('pattern: String', () => {
         const patternField = new SchemaField('field', {
-          pattern: '^[01]+$'
+          pattern: '^[01]+$',
         })
 
         describe('with incorrect value', () => {
           it('should throw FieldPatternError', () => {
             expect(() => {
               patternField.validate('12345')
-            })
-              .toThrow(FieldPatternError)
+            }).toThrow(FieldPatternError)
           })
         })
 
@@ -1466,8 +1391,7 @@ describe('SchemaField', () => {
           it('should not throw FieldPatternError', () => {
             expect(() => {
               patternField.validate('01101')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1475,23 +1399,21 @@ describe('SchemaField', () => {
           it('should not throw FieldPatternError', () => {
             expect(() => {
               patternField.validate(undefined)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
 
       describe('pattern: RegExp', () => {
         const patternField = new SchemaField('field', {
-          pattern: /^[01]+$/
+          pattern: /^[01]+$/,
         })
 
         describe('with incorrect value', () => {
           it('should throw FieldPatternError', () => {
             expect(() => {
               patternField.validate('12345')
-            })
-              .toThrow(FieldPatternError)
+            }).toThrow(FieldPatternError)
           })
         })
 
@@ -1499,8 +1421,7 @@ describe('SchemaField', () => {
           it('should not throw FieldPatternError', () => {
             expect(() => {
               patternField.validate('01101')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1508,8 +1429,7 @@ describe('SchemaField', () => {
           it('should not throw FieldPatternError', () => {
             expect(() => {
               patternField.validate(undefined)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -1518,15 +1438,14 @@ describe('SchemaField', () => {
     describe('with required', () => {
       describe('required: true', () => {
         const requiredField = new SchemaField('field', {
-          required: true
+          required: true,
         })
 
         describe('with undefined', () => {
           it('should throw FieldRequiredError', () => {
             expect(() => {
               requiredField.validate(undefined)
-            })
-              .toThrow(FieldRequiredError)
+            }).toThrow(FieldRequiredError)
           })
         })
 
@@ -1534,8 +1453,7 @@ describe('SchemaField', () => {
           it('should throw FieldRequiredError', () => {
             expect(() => {
               requiredField.validate(null)
-            })
-              .toThrow(FieldRequiredError)
+            }).toThrow(FieldRequiredError)
           })
         })
 
@@ -1543,8 +1461,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               requiredField.validate('')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1552,8 +1469,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               requiredField.validate(false)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1561,23 +1477,21 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               requiredField.validate(1337)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
 
       describe('required: false', () => {
         const optionalField = new SchemaField('field', {
-          required: false
+          required: false,
         })
 
         describe('with undefined', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               optionalField.validate(undefined)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1585,8 +1499,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               optionalField.validate(null)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1594,8 +1507,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               optionalField.validate('')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1603,8 +1515,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               optionalField.validate(false)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1612,8 +1523,7 @@ describe('SchemaField', () => {
           it('should not throw FieldRequiredError', () => {
             expect(() => {
               optionalField.validate(1337)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
       })
@@ -1622,15 +1532,14 @@ describe('SchemaField', () => {
     describe('with type', () => {
       describe('type: ["boolean"]', () => {
         const booleanArrayField = new SchemaField('field', {
-          type: ['boolean']
+          type: ['boolean'],
         })
 
         describe('with boolean values', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               booleanArrayField.validate([true, false, false])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1645,15 +1554,14 @@ describe('SchemaField', () => {
 
       describe('type: ["number"]', () => {
         const numberArrayField = new SchemaField('field', {
-          type: ['number']
+          type: ['number'],
         })
 
         describe('with number values', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               numberArrayField.validate([0, 1, 2])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1661,23 +1569,21 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               numberArrayField.validate([true, 100, 'false'])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: ["object"]', () => {
         const objectArrayField = new SchemaField('field', {
-          type: ['object']
+          type: ['object'],
         })
 
         describe('with objects', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               objectArrayField.validate([{}, {}])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1685,15 +1591,14 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               objectArrayField.validate([{}, true, 100, 'false'])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: ["string"]', () => {
         const stringArrayField = new SchemaField('field', {
-          type: ['string']
+          type: ['string'],
         })
 
         describe('with string values', () => {
@@ -1709,32 +1614,29 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               stringArrayField.validate([true, 100, 'false'])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "array"', () => {
         const arrayField = new SchemaField('field', {
-          type: 'array'
+          type: 'array',
         })
 
         describe('with array', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               arrayField.validate([])
-            })
-              .not.toThrow()
+            }).not.toThrow()
 
             const field1 = new SchemaField('field', {
               type: 'array',
-              items: { type: 'number' }
+              items: { type: 'number' },
             })
             expect(() => {
               field1.validate([0, 1])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1742,8 +1644,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               arrayField.validate(true)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1751,8 +1652,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               arrayField.validate(1337)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1760,8 +1660,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               arrayField.validate({})
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1769,23 +1668,21 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               arrayField.validate('abc')
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "boolean"', () => {
         const booleanField = new SchemaField('field', {
-          type: 'boolean'
+          type: 'boolean',
         })
 
         describe('with boolean', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               booleanField.validate(true)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1793,8 +1690,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               booleanField.validate([])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1802,8 +1698,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               booleanField.validate(1337)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1811,8 +1706,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               booleanField.validate({})
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1820,23 +1714,21 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               booleanField.validate('abc')
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "integer"', () => {
         const integerField = new SchemaField('field', {
-          type: 'integer'
+          type: 'integer',
         })
 
         describe('with integer', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               integerField.validate(1337)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1844,8 +1736,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               integerField.validate(99.99)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1853,8 +1744,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               integerField.validate([])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1862,8 +1752,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               integerField.validate(true)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1871,8 +1760,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               integerField.validate({})
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1880,23 +1768,21 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               integerField.validate('abc')
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "number"', () => {
         const numberField = new SchemaField('field', {
-          type: 'number'
+          type: 'number',
         })
 
         describe('with integer', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               numberField.validate(1337)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1904,8 +1790,7 @@ describe('SchemaField', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               numberField.validate(99.99)
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1913,8 +1798,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               numberField.validate([])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1922,8 +1806,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               numberField.validate(true)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1931,8 +1814,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               numberField.validate({})
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1940,15 +1822,14 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               numberField.validate('abc')
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "object"', () => {
         const objectField = new SchemaField('field', {
-          type: 'object'
+          type: 'object',
         })
 
         // todo v5: throw error
@@ -1965,8 +1846,7 @@ describe('SchemaField', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               objectField.validate({})
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -1984,8 +1864,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               objectField.validate(true)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -1993,8 +1872,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               objectField.validate(1337)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -2002,23 +1880,21 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               objectField.validate('abc')
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
 
       describe('type: "string"', () => {
         const stringField = new SchemaField('field', {
-          type: 'string'
+          type: 'string',
         })
 
         describe('with string', () => {
           it('should not throw FieldTypeError', () => {
             expect(() => {
               stringField.validate('abc')
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -2026,8 +1902,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               stringField.validate([])
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -2035,8 +1910,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               stringField.validate(true)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -2044,8 +1918,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               stringField.validate(1337)
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
 
@@ -2053,8 +1926,7 @@ describe('SchemaField', () => {
           it('should throw FieldTypeError', () => {
             expect(() => {
               stringField.validate({})
-            })
-              .toThrow(FieldTypeError)
+            }).toThrow(FieldTypeError)
           })
         })
       })
@@ -2063,15 +1935,14 @@ describe('SchemaField', () => {
     describe('with uniqueItems', () => {
       describe('uniqueItems: true', () => {
         const uniqueItemsField = new SchemaField('field', {
-          uniqueItems: true
+          uniqueItems: true,
         })
 
         describe('with unique items', () => {
           it('should not throw FieldError', () => {
             expect(() => {
               uniqueItemsField.validate([1, 2, 3])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 
@@ -2106,15 +1977,14 @@ describe('SchemaField', () => {
 
       describe('uniqueItems: false', () => {
         const uniqueItemsField = new SchemaField('field', {
-          uniqueItems: false
+          uniqueItems: false,
         })
 
         describe('with unique items', () => {
           it('should not throw FieldError', () => {
             expect(() => {
               uniqueItemsField.validate([1, 2, 3])
-            })
-              .not.toThrow()
+            }).not.toThrow()
           })
         })
 

@@ -7,7 +7,7 @@ import { ERROR_VALIDATION } from '../errors.js'
 import FieldError from './FieldError.js'
 
 export interface FieldErrors {
-  [key: string]: FieldError;
+  [key: string]: FieldError
 }
 
 class ValidationError extends Error {
@@ -15,10 +15,10 @@ class ValidationError extends Error {
 
   public reason: string
 
-  constructor (
+  constructor(
     errors: FieldErrors,
     message = 'Object is not valid',
-    reason: string = ERROR_VALIDATION
+    reason: string = ERROR_VALIDATION,
   ) {
     super(message)
     Object.setPrototypeOf(this, ValidationError.prototype)

@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldMaxWordsError extends FieldError {
   public maxWords: number
 
-  constructor (field: string, maxWords: number, path: string) {
+  constructor(field: string, maxWords: number, path: string) {
     super(field, path, ERROR_FIELD_MAX_WORDS)
     Object.setPrototypeOf(this, FieldMaxWordsError.prototype)
     this.maxWords = maxWords

@@ -39,11 +39,13 @@ const en: LocaleData = {
   [ERROR_FIELD_LENGTH]: 'The field must have a length of {length}.',
   [ERROR_FIELD_MAX]: 'The field must be lesser than or equal to {max}.',
   [ERROR_FIELD_MAX_ITEMS]: 'The field must contain at most {maxItems} items.',
-  [ERROR_FIELD_MAX_LENGTH]: 'The field must have a length that is lesser than or equal to {maxLength}.',
+  [ERROR_FIELD_MAX_LENGTH]:
+    'The field must have a length that is lesser than or equal to {maxLength}.',
   [ERROR_FIELD_MAX_WORDS]: 'The field must not contain more than {maxWords} words.',
   [ERROR_FIELD_MIN]: 'The field must be greater than or equal to {min}.',
   [ERROR_FIELD_MIN_ITEMS]: 'The field must contain at least {minItems} items.',
-  [ERROR_FIELD_MIN_LENGTH]: 'The field must have a length that is greater than or equal to {minLength}.',
+  [ERROR_FIELD_MIN_LENGTH]:
+    'The field must have a length that is greater than or equal to {minLength}.',
   [ERROR_FIELD_MIN_WORDS]: 'The field must contain at least {minWords} words.',
   [ERROR_FIELD_MULTIPLE_OF]: 'The field must be a multiple of {multipleOf}.',
   [ERROR_FIELD_PATTERN]: 'The field does not match the pattern "{pattern}".',
@@ -51,7 +53,7 @@ const en: LocaleData = {
   [ERROR_FIELD_TYPE]: 'The field type is not valid.',
   [ERROR_FIELD_UNIQUE_ITEMS]: 'The field must contain unique items.',
   [ERROR_FIELD_UNKNOWN]: 'The field is unknown.',
-  [ERROR_VALIDATION]: 'The object is not valid.'
+  [ERROR_VALIDATION]: 'The object is not valid.',
 }
 
 export default en

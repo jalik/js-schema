@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldMultipleOfError extends FieldError {
   public multipleOf: number
 
-  constructor (field: string, multipleOf: number, path: string) {
+  constructor(field: string, multipleOf: number, path: string) {
     super(field, path, ERROR_FIELD_MULTIPLE_OF)
     Object.setPrototypeOf(this, FieldMultipleOfError.prototype)
     this.multipleOf = multipleOf

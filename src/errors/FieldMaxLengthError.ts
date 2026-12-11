@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldMaxLengthError extends FieldError {
   public maxLength: number
 
-  constructor (field: string, maxLength: number, path: string) {
+  constructor(field: string, maxLength: number, path: string) {
     super(field, path, ERROR_FIELD_MAX_LENGTH)
     Object.setPrototypeOf(this, FieldMaxLengthError.prototype)
     this.maxLength = maxLength

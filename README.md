@@ -11,7 +11,7 @@
 
 - Define object structure and constraints
 - Several constraints available
-    - type, required, length, min, max, minWords, maxWords, allowed, denied, pattern, format
+  - type, required, length, min, max, minWords, maxWords, allowed, denied, pattern, format
 - Custom check using a function
 - Full object validation
 - Object field validation
@@ -28,6 +28,7 @@ Play with the lib here: https://codesandbox.io/s/jalik-schema-demo-5o4fnk?file=/
 ```shell
 npm i -P @jalik/schema
 ```
+
 ```shell
 yarn add @jalik/schema
 ```
@@ -39,7 +40,7 @@ This package is published as ESM only.
 Let's start with the schema of a person, very simple.
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 const PersonSchema = new Schema({
   age: {
@@ -61,9 +62,9 @@ const PersonSchema = new Schema({
     required: true,
     maxLength: 50,
   },
-});
+})
 
-export default PersonSchema;
+export default PersonSchema
 ```
 
 ## Extending a schema (inheritance)
@@ -71,47 +72,47 @@ export default PersonSchema;
 To create a new schema based on another, we can extend the base schema.
 
 ```js
-import PersonSchema from './PersonSchema';
+import PersonSchema from './PersonSchema'
 
 const ParentSchema = PersonSchema.extend({
   children: {
     type: 'array',
-    items: { type: PersonSchema }
+    items: { type: PersonSchema },
   },
   married: {
     type: 'boolean',
     required: true,
   },
   spouse: {
-    type: PersonSchema
-  }
-});
+    type: PersonSchema,
+  },
+})
 
-export default ParentSchema;
+export default ParentSchema
 ```
 
 ## Cloning a schema
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 const ProductSchema = new Schema({
   name: {
     type: 'string',
-    required: true
+    required: true,
   },
   price: {
     type: 'number',
     required: true,
     min: 0,
-  }
-});
+  },
+})
 
-export default ProductSchema;
+export default ProductSchema
 
-export const ASchema = ProductSchema.clone();
-export const BSchema = ProductSchema.clone();
-export const CSchema = ProductSchema.clone();
+export const ASchema = ProductSchema.clone()
+export const BSchema = ProductSchema.clone()
+export const CSchema = ProductSchema.clone()
 ```
 
 ## Validating objects using a schema
@@ -119,7 +120,7 @@ export const CSchema = ProductSchema.clone();
 You want to validate an object with a schema, for sure! This is why you're here.
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 const PhoneSchema = new Schema({
   code: {
@@ -130,7 +131,7 @@ const PhoneSchema = new Schema({
     type: 'string',
     required: true,
   },
-});
+})
 
 const UserSchema = new Schema({
   age: {
@@ -151,37 +152,37 @@ const UserSchema = new Schema({
   phone: {
     type: PhoneSchema,
   },
-});
+})
 
 // A valid object
 const validUser = {
   age: 33,
   gender: 'male',
   name: 'me',
-};
+}
 
 // An invalid object
 const invalidUser = {
   age: 16,
   gender: null,
   phone: { code: 777, number: 10101001 },
-};
+}
 
 try {
   // This will not throw an error.
-  UserSchema.validate(validUser);
+  UserSchema.validate(validUser)
 
   // This will throw a ValidationError.
-  UserSchema.validate(invalidUser);
+  UserSchema.validate(invalidUser)
 } catch (error) {
   if (error instanceof ValidationError) {
-    console.log(error.errors);
+    console.log(error.errors)
   }
 }
 
 // It's also possible to check if a schema is valid without throwing error
 if (UserSchema.isValid(invalidUser)) {
-  console.error('user is not valid');
+  console.error('user is not valid')
 }
 ```
 
@@ -210,8 +211,8 @@ Note that you can get errors without having to "try/catch", by using the `getErr
 const errors = UserSchema.getErrors({
   age: 16,
   gender: null,
-  phone: { code: 777, number: 10101001 }
-});
+  phone: { code: 777, number: 10101001 },
+})
 ```
 
 ## Handling errors
@@ -252,13 +253,13 @@ import {
   ERROR_FIELD_REQUIRED,
   ERROR_FIELD_TYPE,
   ERROR_FIELD_UNKNOWN,
-} from '@jalik/schema';
+} from '@jalik/schema'
 ```
 
 All errors are also available as an array:
 
 ```js
-import { errors } from '@jalik/schema';
+import { errors } from '@jalik/schema'
 ```
 
 ## Translating errors
@@ -268,45 +269,42 @@ This can be done when your app starts or right before displaying an error.
 Errors are in **English** by default, you can customize them or use them as this.
 
 ```js
-import { default as en } from '@jalik/schema/locales/en';
-import { default as fr } from '@jalik/schema/locales/fr';
-import { ERROR_FIELD_INVALID } from '@jalik/schema';
+import { ERROR_FIELD_INVALID } from '@jalik/schema'
+import { default as en } from '@jalik/schema/locales/en'
+import { default as fr } from '@jalik/schema/locales/fr'
 
 // Load default error messages in english.
-setLocaleMessages('en', en);
+setLocaleMessages('en', en)
 
 // Or customize error messages.
 setLocaleMessages('en', {
   ...en,
-  [ERROR_FIELD_INVALID]: 'This field is not valid :('
-});
+  [ERROR_FIELD_INVALID]: 'This field is not valid :(',
+})
 
 // Load other locales if needed.
-setLocaleMessages('fr', fr);
+setLocaleMessages('fr', fr)
 ```
 
 Then somewhere in your application, when you want to display the error, use
 the `getErrorMessage(error, locale)` function.
 
 ```js
-import {
-  getErrorMessage,
-  Schema
-} from '@jalik/schema';
+import { getErrorMessage, Schema } from '@jalik/schema'
 
-const locale = 'fr';
+const locale = 'fr'
 
 // Prepare a schema.
-const schema = new Schema({ age: { type: 'number' } });
+const schema = new Schema({ age: { type: 'number' } })
 
 // Check errors.
-const errors = schema.getErrors({ age: '42' });
+const errors = schema.getErrors({ age: '42' })
 
 // Display the translated error messages.
 Object.entries(errors).forEach(([path, error]) => {
-  const message = getErrorMessage(error, locale);
-  console.log(message);
-});
+  const message = getErrorMessage(error, locale)
+  console.log(message)
+})
 ```
 
 **Contributions to translations are welcome, just create a pull request with the new locale files.**
@@ -322,7 +320,7 @@ like `Date`.
 - Throws `FieldTypeError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The field must be an array of any values.
@@ -353,7 +351,7 @@ export const ExampleSchema = new Schema({
   objectArray: { type: 'array', items: { type: 'object' } },
   // The field must be an array of strings.
   stringArray: { type: 'array', items: { type: 'string' } },
-});
+})
 ```
 
 ## Checking required values
@@ -366,18 +364,18 @@ case in previous versions (only with `undefined`)
 - Throws `FieldRequiredError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The field is optional (this is the default).
   optional: {
-    required: false
+    required: false,
   },
   // The field must be defined.
   required: {
-    required: true
+    required: true,
   },
-});
+})
 ```
 
 ## Checking maximum and minimum values
@@ -388,26 +386,26 @@ Use `max` and `min` to check if a field value is below or above a limit.
 - Throws `FieldMaxError`, `FieldMinError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The date must be between the previous hour and the next hour.
   date: {
     type: Date,
     min: () => new Date(Date.now() - 3600 * 1000),
-    max: () => new Date(Date.now() + 3600 * 1000)
+    max: () => new Date(Date.now() + 3600 * 1000),
   },
   // The number must be negative.
   negativeNumber: {
     type: 'number',
-    max: -1
+    max: -1,
   },
   // The number must be positive.
   positiveNumber: {
     type: 'number',
-    min: 0
-  }
-});
+    min: 0,
+  },
+})
 ```
 
 ## Checking multiple of a number
@@ -420,13 +418,13 @@ import { Schema } from '@jalik/schema'
 const schema = new Schema({
   channels: {
     type: 'number',
-    multipleOf: 2
-  }
+    multipleOf: 2,
+  },
 })
 
 // This is valid
 schema.validate({
-  channels: 8
+  channels: 8,
 })
 ```
 
@@ -440,42 +438,42 @@ work too.
 - Throws `FieldMaxLengthError`, `FieldMinLengthError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The array must have exactly two values.
   arrayLength: {
     type: 'array',
-    length: 2
+    length: 2,
   },
   // The string must have exactly ten characters.
   fixedLength: {
     type: 'string',
-    length: 10
+    length: 10,
   },
   // The string must have at least three characters.
   minLength: {
     type: 'string',
-    minLength: 3
+    minLength: 3,
   },
   // The array must have ten values or less.
   maxLength: {
     type: 'string',
-    maxLength: 10
+    maxLength: 10,
   },
   // The string must have between five and ten characters (inclusive).
   minMaxLength: {
     type: 'string',
     minLength: 5,
-    maxLength: 10
+    maxLength: 10,
   },
   // It also works with objects having a length attribute.
   objectWithLength: {
     type: 'object',
     minLength: 1,
-    maxLength: 1
-  }
-});
+    maxLength: 1,
+  },
+})
 ```
 
 ## Checking words count
@@ -486,20 +484,20 @@ Use `maxWords` and `minWords` to limit words count in a string.
 - Throws `FieldMaxWordsError`, `FieldMinWordsError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The summary must not have more than 50 words.
   summary: {
     type: 'string',
-    maxWords: 50
+    maxWords: 50,
   },
   // The description must have at least ten words.
   description: {
     type: 'string',
-    minWords: 10
+    minWords: 10,
   },
-});
+})
 ```
 
 ## Checking minimum/maximum items
@@ -515,17 +513,14 @@ const schema = new Schema({
     minItems: 1,
     maxItems: 2,
     items: {
-      type: 'string'
-    }
-  }
+      type: 'string',
+    },
+  },
 })
 
 // This is valid
 schema.validate({
-  emails: [
-    'primary@mail.com',
-    'secondary@mail.com',
-  ]
+  emails: ['primary@mail.com', 'secondary@mail.com'],
 })
 ```
 
@@ -541,17 +536,14 @@ const schema = new Schema({
     type: 'array',
     uniqueItems: true,
     items: {
-      type: 'string'
-    }
-  }
+      type: 'string',
+    },
+  },
 })
 
 // This is valid
 schema.validate({
-  emails: [
-    'primary@mail.com',
-    'secondary@mail.com',
-  ]
+  emails: ['primary@mail.com', 'secondary@mail.com'],
 })
 ```
 
@@ -563,27 +555,27 @@ Use `allowed` to check if a field value is allowed.
 - Throws `FieldAllowedError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // The string must be 'yes' or 'no'.
   answer: {
     type: 'string',
-    allowed: ['yes', 'no']
+    allowed: ['yes', 'no'],
   },
   // The array must contain only 0 and 1 as numbers.
   binaryNumbers: {
     type: 'array',
     items: { type: 'number' },
-    allowed: [0, 1]
+    allowed: [0, 1],
   },
   // The array must contain only hot colors.
   hotColors: {
     type: 'array',
     items: { type: 'string' },
-    allowed: ['red', 'yellow', 'orange']
+    allowed: ['red', 'yellow', 'orange'],
   },
-});
+})
 ```
 
 ## Checking denied values
@@ -594,14 +586,14 @@ Use `denied` to check if a field value is denied.
 - Throws `FieldDeniedError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   message: {
     type: 'string',
-    denied: ['duck', 'six', 'slot']
+    denied: ['duck', 'six', 'slot'],
   },
-});
+})
 ```
 
 ## Checking using a pattern (regular expression)
@@ -612,20 +604,20 @@ Use `pattern` to check if a field value matches a regular expression.
 - Throws `FieldPatternError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   time: {
     type: 'string',
     // The time must be like 'HH:mm'
-    pattern: '^\\d{1,2}:\\d{1,2}$'
+    pattern: '^\\d{1,2}:\\d{1,2}$',
   },
   password: {
     type: 'string',
     // The password must contain alphanumeric and special characters
-    pattern: /^[a-zA-Z0-9_&#@$*%?!]+$/
-  }
-});
+    pattern: /^[a-zA-Z0-9_&#@$*%?!]+$/,
+  },
+})
 ```
 
 ## Checking a format (based on regular expression)
@@ -636,42 +628,42 @@ Use `format` to check if a field value matches a specific known format.
 - Throws `FieldFormatError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   date: {
     type: 'string',
-    format: 'date'
+    format: 'date',
   },
   datetime: {
     type: 'string',
-    format: 'date-time'
+    format: 'date-time',
   },
   email: {
     type: 'string',
-    format: 'email'
+    format: 'email',
   },
   hostname: {
     type: 'string',
-    format: 'hostname'
+    format: 'hostname',
   },
   ipv4: {
     type: 'string',
-    format: 'ipv4'
+    format: 'ipv4',
   },
   ipv6: {
     type: 'string',
-    format: 'ipv6'
+    format: 'ipv6',
   },
   time: {
     type: 'string',
-    format: 'time'
+    format: 'time',
   },
   uri: {
     type: 'string',
-    format: 'uri'
+    format: 'uri',
   },
-});
+})
 ```
 
 ## Checking using a function
@@ -682,15 +674,15 @@ Use `check` to apply custom checks that are not possible with the schema.
 - Throws `FieldError`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   evenNumber: {
     type: 'number',
     // The number must be even.
-    check: (value) => value % 2 === 0
-  }
-});
+    check: (value) => value % 2 === 0,
+  },
+})
 ```
 
 ## Setting field's label
@@ -701,14 +693,14 @@ the field's name will be used instead.
 - Accepts `String` or `Function`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   birthday: {
     type: Date,
-    label: 'Date of Birth'
+    label: 'Date of Birth',
   },
-});
+})
 ```
 
 ## Parsing values
@@ -718,15 +710,15 @@ Use `parse` to parse string values before validation.
 - Accepts `Function`
 
 ```js
-import { Schema } from '@jalik/schema';
-import DateTime from 'luxon';
+import { Schema } from '@jalik/schema'
+import DateTime from 'luxon'
 
 export const ExampleSchema = new Schema({
   birthday: {
     type: 'string',
-    parse: (value) => DateTime.fromISO(value).toJSDate()
+    parse: (value) => DateTime.fromISO(value).toJSDate(),
   },
-});
+})
 ```
 
 ## Preparing values
@@ -736,7 +728,7 @@ Use `prepare` to perform some operations before validation.
 - Accepts `Function`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // Execute the prepare function on field value
@@ -746,9 +738,9 @@ export const ExampleSchema = new Schema({
   numbers: {
     type: 'array',
     items: { type: 'number' },
-    prepare: (numbers) => numbers.sort()
+    prepare: (numbers) => numbers.sort(),
   },
-});
+})
 
 const result = ExampleSchema.prepare({ numbers: [5, 9, 0, 3, 2, 7] })
 ```
@@ -757,14 +749,7 @@ So `result` will be:
 
 ```json
 {
-  "numbers": [
-    0,
-    2,
-    3,
-    5,
-    7,
-    9
-  ]
+  "numbers": [0, 2, 3, 5, 7, 9]
 }
 ```
 
@@ -775,16 +760,16 @@ Use `clean` to perform some cleaning on a value.
 - Accepts `Function`
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 export const ExampleSchema = new Schema({
   // Every items in the list will be trimmed and lowercase.
   list: {
     type: 'array',
     items: { type: 'string' },
-    clean: (list) => list.map((item) => item.trim().toLowerCase())
+    clean: (list) => list.map((item) => item.trim().toLowerCase()),
   },
-});
+})
 ```
 
 ## Dynamic field properties
@@ -794,47 +779,47 @@ conditions. The function is called with a single argument representing the curre
 being validated by the schema.
 
 ```js
-import { Schema } from '@jalik/schema';
+import { Schema } from '@jalik/schema'
 
 const isPublishing = function (context) {
   // context refers to the data being validated
-  return context.status === 'published';
-};
+  return context.status === 'published'
+}
 
 const PostSchema = new Schema({
   title: {
     type: 'string',
-    required: isPublishing
+    required: isPublishing,
   },
   text: {
     type: 'string',
-    required: isPublishing
+    required: isPublishing,
   },
   status: {
     type: 'string',
     required: true,
-    allowed: ['published', 'draft']
-  }
-});
+    allowed: ['published', 'draft'],
+  },
+})
 
 // So this is valid
 PostSchema.validate({
   title: 'Hello World',
   text: 'This is a hello world post !',
-  status: 'published'
-});
+  status: 'published',
+})
 
 // And this is valid too..
 PostSchema.validate({
-  status: 'draft'
-});
+  status: 'draft',
+})
 
 // But this is not valid !
 PostSchema.validate({
   title: 'Hello World',
   text: null,
-  status: 'published'
-});
+  status: 'published',
+})
 ```
 
 ## Changelog

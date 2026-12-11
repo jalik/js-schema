@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldLengthError extends FieldError {
   public length: number
 
-  constructor (field: string, length: number, path: string) {
+  constructor(field: string, length: number, path: string) {
     super(field, path, ERROR_FIELD_LENGTH)
     Object.setPrototypeOf(this, FieldLengthError.prototype)
     this.length = length

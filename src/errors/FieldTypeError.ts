@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldTypeError extends FieldError {
   public type: string
 
-  constructor (field: string, type: string, path: string) {
+  constructor(field: string, type: string, path: string) {
     super(field, path, ERROR_FIELD_TYPE)
     Object.setPrototypeOf(this, FieldTypeError.prototype)
     this.type = type

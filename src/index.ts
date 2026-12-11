@@ -25,8 +25,8 @@ import errors, {
   ERROR_FIELD_UNKNOWN,
   ERROR_VALIDATION,
 } from './errors.js'
-import { getErrorMessage, setLocaleMessages } from './locale.js'
 import FieldError from './errors/FieldError.js'
+import { getErrorMessage, setLocaleMessages } from './locale.js'
 import Schema from './Schema.js'
 import SchemaField from './SchemaField.js'
 
@@ -56,5 +56,5 @@ export {
   Schema,
   SchemaField,
   getErrorMessage,
-  setLocaleMessages
+  setLocaleMessages,
 }

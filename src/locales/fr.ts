@@ -35,7 +35,7 @@ const fr: LocaleData = {
   [ERROR_FIELD_EXCLUSIVE_MAXIMUM]: 'Le champ doit être inférieur à {max}.',
   [ERROR_FIELD_EXCLUSIVE_MINIMUM]: 'Le champ doit être supérieur à {min}',
   [ERROR_FIELD_FORMAT]: 'Le champ ne correspond pas au format attendu ({format}).',
-  [ERROR_FIELD_INVALID]: 'Le champ n\'est pas valide.',
+  [ERROR_FIELD_INVALID]: "Le champ n'est pas valide.",
   [ERROR_FIELD_LENGTH]: 'Le champ doit avoir une taille égale à {length}.',
   [ERROR_FIELD_MAX]: 'Le champ doit être inférieur ou égal à {max}.',
   [ERROR_FIELD_MAX_ITEMS]: 'Le champ doit contenir au plus {maxItems} éléments.',
@@ -48,10 +48,10 @@ const fr: LocaleData = {
   [ERROR_FIELD_MULTIPLE_OF]: 'Le champ doit être un multiple de {multipleOf}.',
   [ERROR_FIELD_PATTERN]: 'Le champ ne correspond pas au motif "{pattern}".',
   [ERROR_FIELD_REQUIRED]: 'Le champ est obligatoire.',
-  [ERROR_FIELD_TYPE]: 'Le type du champ n\'est pas valide.',
+  [ERROR_FIELD_TYPE]: "Le type du champ n'est pas valide.",
   [ERROR_FIELD_UNIQUE_ITEMS]: 'Le champ doit contenir des valeurs uniques.',
   [ERROR_FIELD_UNKNOWN]: 'Le champ est inconnu.',
-  [ERROR_VALIDATION]: 'L\'objet n\'est pas valide.'
+  [ERROR_VALIDATION]: "L'objet n'est pas valide.",
 }
 
 export default fr

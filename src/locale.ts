@@ -3,11 +3,11 @@
  * Copyright (c) 2026 Karl STEIN
  */
 
-import FieldError from './errors/FieldError.js'
 import { ErrorMessages } from './errors.js'
+import FieldError from './errors/FieldError.js'
 
 export type LocaleData = {
-  [key: string]: string;
+  [key: string]: string
 } & ErrorMessages
 
 const locales: { [key: string]: LocaleData } = {}
@@ -17,7 +17,7 @@ const locales: { [key: string]: LocaleData } = {}
  * @param error
  * @param locale
  */
-export function getErrorMessage (error: FieldError, locale: string): string {
+export function getErrorMessage(error: FieldError, locale: string): string {
   const messages: LocaleData = locales[locale]
 
   if (messages != null) {
@@ -39,6 +39,6 @@ export function getErrorMessage (error: FieldError, locale: string): string {
  * @param locale
  * @param messages
  */
-export function setLocaleMessages (locale: string, messages: LocaleData): void {
+export function setLocaleMessages(locale: string, messages: LocaleData): void {
   locales[locale] = messages
 }

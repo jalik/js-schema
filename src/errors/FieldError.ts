@@ -10,7 +10,7 @@ class FieldError extends Error {
   public path: string
   public reason: string
 
-  constructor (field: string, path: string, reason: string = ERROR_FIELD_INVALID) {
+  constructor(field: string, path: string, reason: string = ERROR_FIELD_INVALID) {
     super(`The field "${path}" is not valid.`)
     Object.setPrototypeOf(this, FieldError.prototype)
     this.field = field

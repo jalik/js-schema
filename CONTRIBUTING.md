@@ -11,8 +11,8 @@ If you find a bug, even a seemingly minor one, please feel free to open an issue
 
 1. Fork the repository with `git clone [repository_url]`
 2. Create a new local branch with `git checkout -b [branch]`
-   * if your PR is meant to **fix something**, name your branch by prefixing it with `fix/`, for example `fix/broken-feature`
-   * if your PR is meant to **add a new feature**, name your branch by prefixing it with `feature/`, for example `feature/hello`
+   - if your PR is meant to **fix something**, name your branch by prefixing it with `fix/`, for example `fix/broken-feature`
+   - if your PR is meant to **add a new feature**, name your branch by prefixing it with `feature/`, for example `feature/hello`
 3. Work on your branch (commit normally until it's ready)
 4. Add or modify tests in the `test` folder to facilitate code review and PR validation
 5. Make sure all tests pass when running `npm run test`

@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldFormatError extends FieldError {
   public format: string
 
-  constructor (field: string, format: string, path: string) {
+  constructor(field: string, format: string, path: string) {
     super(field, path, ERROR_FIELD_FORMAT)
     Object.setPrototypeOf(this, FieldFormatError.prototype)
     this.format = format

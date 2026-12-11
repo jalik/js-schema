@@ -4,50 +4,51 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import FieldRequiredError from '../src/errors/FieldRequiredError'
+import FieldResolutionError from '../src/errors/FieldResolutionError'
 import FieldUnknownError from '../src/errors/FieldUnknownError'
 import ValidationError from '../src/errors/ValidationError'
 import Schema from '../src/Schema'
-import FieldResolutionError from '../src/errors/FieldResolutionError'
 
 describe('Schema', () => {
   const StringSchema = new Schema({
     string: {
       type: 'string',
-      required: true
-    }
+      required: true,
+    },
   })
 
   const BaseSchema = new Schema({
     array: {
       type: ['number'],
-      required: true
+      required: true,
     },
     boolean: {
-      type: 'boolean'
+      type: 'boolean',
     },
     date: {
       type: 'function',
-      parse (value) {
+      parse(value) {
         const [year, month, day] = value.split('-')
         return new Date(year, parseInt(month, 10) - 1, day)
-      }
+      },
     },
     embedded: {
-      type: StringSchema
+      type: StringSchema,
     },
     embeddedArray: {
       type: 'array',
-      items: { type: StringSchema }
+      items: { type: StringSchema },
     },
     number: {
       type: 'number',
-      required: true
+      required: true,
     },
     string: {
       type: 'string',
-      required: true
-    }
+      required: true,
+    },
   })
 
   it('should be importable from package', () => {
@@ -63,10 +64,10 @@ describe('Schema', () => {
 
   describe('extend(schema)', () => {
     const NewSchema = new Schema({
-      a: { type: 'string' }
+      a: { type: 'string' },
     })
     const ExtendedSchema = NewSchema.extend({
-      b: { type: 'string' }
+      b: { type: 'string' },
     })
 
     it('should create an extended version of the schema', () => {
@@ -75,10 +76,12 @@ describe('Schema', () => {
     })
 
     it('should not modify parent schema', () => {
-      expect(BaseSchema.getField(
-        // @ts-expect-error key not defined
-        'b'
-      )).toBeUndefined()
+      expect(
+        BaseSchema.getField(
+          // @ts-expect-error key not defined
+          'b',
+        ),
+      ).toBeUndefined()
     })
   })
 
@@ -86,7 +89,7 @@ describe('Schema', () => {
     describe('with valid object', () => {
       const object = {
         number: 1,
-        string: 'string'
+        string: 'string',
       }
       const errors = BaseSchema.getErrors(object)
 
@@ -123,10 +126,12 @@ describe('Schema', () => {
 
     describe('with invalid field name', () => {
       it('should throw an error', () => {
-        expect(() => BaseSchema.getField(
-          // @ts-expect-error key not defined
-          'unknown'
-        ).getType()).toThrow()
+        expect(() =>
+          BaseSchema.getField(
+            // @ts-expect-error key not defined
+            'unknown',
+          ).getType(),
+        ).toThrow()
       })
     })
   })
@@ -161,10 +166,10 @@ describe('Schema', () => {
     it('should remove unknown fields', () => {
       const object = {
         string: 'test',
-        unknown: true
+        unknown: true,
       }
       const result = {
-        string: object.string
+        string: object.string,
       }
       expect(BaseSchema.removeUnknownFields(object)).toMatchObject(result)
     })
@@ -174,25 +179,27 @@ describe('Schema', () => {
         string: 'test',
         embedded: {
           string: 'test',
-          unknown: true
-        }
+          unknown: true,
+        },
       }
       const result = {
         string: 'test',
-        embedded: { string: 'test' }
+        embedded: { string: 'test' },
       }
       expect(BaseSchema.removeUnknownFields(object)).toMatchObject(result)
     })
 
     it('should remove nested unknown fields in arrays', () => {
       const object = {
-        embeddedArray: [{
-          string: 'test',
-          unknown: true
-        }]
+        embeddedArray: [
+          {
+            string: 'test',
+            unknown: true,
+          },
+        ],
       }
       const result = {
-        embeddedArray: [{ string: 'test' }]
+        embeddedArray: [{ string: 'test' }],
       }
       expect(BaseSchema.removeUnknownFields(object)).toMatchObject(result)
     })
@@ -200,28 +207,28 @@ describe('Schema', () => {
 
   describe('resolveField(name)', () => {
     const PhoneSchema = new Schema({
-      number: { type: 'string' }
+      number: { type: 'string' },
     })
     const ChildSchema = new Schema({
       phones: {
         type: 'array',
-        items: { type: PhoneSchema }
-      }
+        items: { type: PhoneSchema },
+      },
     })
     const ParentSchema = new Schema({
       child: {
         type: 'array',
-        items: { type: ChildSchema }
-      }
+        items: { type: ChildSchema },
+      },
     })
     const EmailSchema = new Schema({
-      address: { type: 'string' }
+      address: { type: 'string' },
     })
     const UserSchema = new Schema({
       emails: {
         type: 'array',
-        items: { type: EmailSchema }
-      }
+        items: { type: EmailSchema },
+      },
     })
 
     it('should return field properties with dot syntax', () => {
@@ -267,7 +274,7 @@ describe('Schema', () => {
         const result = BaseSchema.isValid({
           array: [],
           number: 1,
-          string: ''
+          string: '',
         })
         expect(result).toEqual(true)
       })
@@ -317,20 +324,19 @@ describe('Schema', () => {
         it('should throw SchemaError', () => {
           expect(() => {
             BaseSchema.validate({}, { ignoreMissing: false })
-          })
-            .toThrow(ValidationError)
+          }).toThrow(ValidationError)
         })
 
         it('should use default value for undefined fields', () => {
           const obj = {
             number: 1,
-            string: 'a'
+            string: 'a',
           }
           const result = BaseSchema.validate(obj, { ignoreMissing: false })
           expect(result).toEqual({
             array: [],
             number: 1,
-            string: 'a'
+            string: 'a',
           })
         })
 
@@ -338,13 +344,13 @@ describe('Schema', () => {
           const obj = {
             array: null,
             number: 1,
-            string: 'a'
+            string: 'a',
           }
           const result = BaseSchema.validate(obj, { ignoreMissing: false })
           expect(result).toEqual({
             array: [],
             number: 1,
-            string: 'a'
+            string: 'a',
           })
         })
       })
@@ -355,7 +361,7 @@ describe('Schema', () => {
         it('should not throw FieldUnknownError', () => {
           const obj = {
             string: 'abc',
-            xxx: null
+            xxx: null,
           }
           expect(() => {
             StringSchema.validate(obj, { ignoreUnknown: true })
@@ -368,12 +374,11 @@ describe('Schema', () => {
         it('should throw FieldUnknownError', () => {
           const obj = {
             string: 'abc',
-            xxx: null
+            xxx: null,
           }
           expect(() => {
             StringSchema.validate(obj, { ignoreUnknown: false })
-          })
-            .toThrow(FieldUnknownError)
+          }).toThrow(FieldUnknownError)
         })
         // todo check nested unknown fields
       })
@@ -384,12 +389,12 @@ describe('Schema', () => {
         it('should remove unknown fields', () => {
           const obj = {
             string: 'abc',
-            xxx: null
+            xxx: null,
           }
           const result = StringSchema.validate(obj, { removeUnknown: true })
           expect(
             // @ts-ignore
-            result.xxx
+            result.xxx,
           ).toBeUndefined()
         })
         // todo check nested unknown fields
@@ -399,15 +404,15 @@ describe('Schema', () => {
         it('should not remove unknown fields', () => {
           const obj = {
             string: 'abc',
-            xxx: null
+            xxx: null,
           }
           const result = StringSchema.validate(obj, {
             ignoreUnknown: true,
-            removeUnknown: false
+            removeUnknown: false,
           })
           expect(
             // @ts-ignore
-            result.xxx
+            result.xxx,
           ).not.toBeUndefined()
         })
         // todo check nested unknown fields
@@ -418,13 +423,13 @@ describe('Schema', () => {
       const AddressSchema = new Schema({
         street: {
           type: 'string',
-          required: true
-        }
+          required: true,
+        },
       })
       const PlaceSchema = new Schema({
         address: {
-          type: AddressSchema
-        }
+          type: AddressSchema,
+        },
       })
 
       describe('with nested object', () => {
@@ -469,18 +474,22 @@ describe('Schema', () => {
     const NewSchema = new Schema({
       a: { type: 'string' },
       b: { type: 'boolean' },
-      c: { type: 'number' }
+      c: { type: 'number' },
     }).omit(['a', 'b'])
 
     it('should return a schema without excluded fields', () => {
-      expect(NewSchema.getField(
-        // @ts-expect-error key not defined
-        'a'
-      )).toBeUndefined()
-      expect(NewSchema.getField(
-        // @ts-expect-error key not defined
-        'b'
-      )).toBeUndefined()
+      expect(
+        NewSchema.getField(
+          // @ts-expect-error key not defined
+          'a',
+        ),
+      ).toBeUndefined()
+      expect(
+        NewSchema.getField(
+          // @ts-expect-error key not defined
+          'b',
+        ),
+      ).toBeUndefined()
     })
 
     it('should return a schema with non excluded fields', () => {
@@ -496,12 +505,12 @@ describe('Schema', () => {
     const schema = new Schema({
       a: {
         type: 'string',
-        required: true
+        required: true,
       },
       b: {
         type: 'string',
-        required: true
-      }
+        required: true,
+      },
     })
     const partial = schema.partial()
 
@@ -519,11 +528,11 @@ describe('Schema', () => {
     const schema = new Schema({
       a: {
         type: 'string',
-        required: false
+        required: false,
       },
       b: {
-        type: 'string'
-      }
+        type: 'string',
+      },
     })
     const required = schema.required()
 

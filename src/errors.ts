@@ -1,6 +1,6 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
 export const ERROR_FIELD_ALLOWED = 'field-allowed'
@@ -48,10 +48,10 @@ const errors = [
   ERROR_FIELD_TYPE,
   ERROR_FIELD_UNIQUE_ITEMS,
   ERROR_FIELD_UNKNOWN,
-  ERROR_VALIDATION
+  ERROR_VALIDATION,
 ] as const
 
-type ErrorType = typeof errors[number]
+type ErrorType = (typeof errors)[number]
 
 export type ErrorMessages = {
   [key in ErrorType]: string

@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldMinItemsError extends FieldError {
   public minItems: number
 
-  constructor (field: string, minItems: number, path: string) {
+  constructor(field: string, minItems: number, path: string) {
     super(field, path, ERROR_FIELD_MIN_ITEMS)
     Object.setPrototypeOf(this, FieldMinItemsError.prototype)
     this.minItems = minItems

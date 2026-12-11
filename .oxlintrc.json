@@ -1,25 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "import",
-    "oxc",
-    "unicorn",
-    "vitest",
-    "typescript"
-  ],
+  "plugins": ["import", "oxc", "unicorn", "vitest", "typescript"],
   "env": {
     "browser": true,
     "es6": true,
     "node": true,
     "vitest": true
   },
-  "ignorePatterns": [
-    ".idea/",
-    "node_modules/",
-    "/dist/",
-    "/esm/",
-    "/coverage/"
-  ],
+  "ignorePatterns": [".idea/", "node_modules/", "/dist/", "/esm/", "/coverage/"],
   "rules": {
     "@typescript-eslint/ban-ts-comment": "warn",
     "@typescript-eslint/no-explicit-any": "warn",

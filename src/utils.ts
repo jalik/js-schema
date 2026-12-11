@@ -10,11 +10,11 @@ import { Computable } from './checks.js'
  * @param value
  * @param context
  */
-export function computeValue<T> (value?: Computable<T>, context?: Record<string, unknown>): T {
+export function computeValue<T>(value?: Computable<T>, context?: Record<string, unknown>): T {
   return typeof value === 'function'
-    // fixme TS2349: This expression is not callable.
-    // @ts-ignore
-    ? value(context)
+    ? // fixme TS2349: This expression is not callable.
+      // @ts-ignore
+      value(context)
     : value
 }
 
@@ -22,9 +22,9 @@ export function computeValue<T> (value?: Computable<T>, context?: Record<string,
  * Joins parts of a field path.
  * @param paths
  */
-export function joinPath (...paths: string[]): string {
+export function joinPath(...paths: string[]): string {
   return paths
-    .filter((path: string) => (path && path.length > 0))
+    .filter((path: string) => path && path.length > 0)
     .join('.')
     .replace('.[', '[')
 }

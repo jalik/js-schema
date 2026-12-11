@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldMinLengthError extends FieldError {
   public minLength: number
 
-  constructor (field: string, minLength: number, path: string) {
+  constructor(field: string, minLength: number, path: string) {
     super(field, path, ERROR_FIELD_MIN_LENGTH)
     Object.setPrototypeOf(this, FieldMinLengthError.prototype)
     this.minLength = minLength

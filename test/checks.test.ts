@@ -4,6 +4,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+
 import {
   checkAllowed,
   checkExclusiveMaximum,
@@ -11,9 +12,9 @@ import {
   checkType,
 } from '../src/checks'
 import FieldAllowedError from '../src/errors/FieldAllowedError'
-import FieldTypeError from '../src/errors/FieldTypeError'
-import FieldExclusiveMinimumError from '../src/errors/FieldExclusiveMinError'
 import FieldExclusiveMaximumError from '../src/errors/FieldExclusiveMaxError'
+import FieldExclusiveMinimumError from '../src/errors/FieldExclusiveMinError'
+import FieldTypeError from '../src/errors/FieldTypeError'
 
 describe('checkAllowed', () => {
   describe('with value allowed', () => {

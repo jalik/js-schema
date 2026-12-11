@@ -4,6 +4,7 @@
  */
 
 import deepExtendModule from '@jalik/deep-extend'
+
 import {
   checkAllowed,
   checkDenied,
@@ -41,54 +42,53 @@ import { computeValue, joinPath } from './utils.js'
 const deepExtendModuleDefault = deepExtendModule as unknown as {
   default?: typeof deepExtendModule.default
 }
-const deepExtend = (
-  deepExtendModuleDefault.default ?? deepExtendModule
-) as unknown as typeof deepExtendModule.default
+const deepExtend = (deepExtendModuleDefault.default ??
+  deepExtendModule) as unknown as typeof deepExtendModule.default
 
 type ValidateOptions = {
-  clean?: boolean;
-  context?: Record<string, unknown>;
-  path?: string;
-  rootOnly?: boolean;
+  clean?: boolean
+  context?: Record<string, unknown>
+  path?: string
+  rootOnly?: boolean
 }
 
 export type FieldProperties = {
-  allowed?: any[];
-  check? (value: any, context?: Record<string, unknown>): boolean;
-  clean? (value: any): any;
-  denied?: any[];
-  exclusiveMaximum?: FieldMinMax;
-  exclusiveMinimum?: FieldMinMax;
-  format?: FieldFormat;
-  items?: FieldItems;
-  label?: string;
-  length?: number;
-  max?: FieldMinMax;
-  maxItems?: number;
-  maxLength?: number;
-  maxWords?: number;
-  min?: FieldMinMax;
-  minItems?: number;
-  minLength?: number;
-  minWords?: number;
-  multipleOf?: number;
-  parse? (value: any): any;
-  pattern?: FieldPattern;
-  prepare? (value: any, context?: Record<string, unknown>): any;
-  required?: boolean;
-  type?: FieldType;
-  uniqueItems?: boolean;
+  allowed?: any[]
+  check?(value: any, context?: Record<string, unknown>): boolean
+  clean?(value: any): any
+  denied?: any[]
+  exclusiveMaximum?: FieldMinMax
+  exclusiveMinimum?: FieldMinMax
+  format?: FieldFormat
+  items?: FieldItems
+  label?: string
+  length?: number
+  max?: FieldMinMax
+  maxItems?: number
+  maxLength?: number
+  maxWords?: number
+  min?: FieldMinMax
+  minItems?: number
+  minLength?: number
+  minWords?: number
+  multipleOf?: number
+  parse?(value: any): any
+  pattern?: FieldPattern
+  prepare?(value: any, context?: Record<string, unknown>): any
+  required?: boolean
+  type?: FieldType
+  uniqueItems?: boolean
 }
 
 class SchemaField<P extends FieldProperties> {
   public name: string
   public properties: P
 
-  constructor (name: string, properties: P) {
+  constructor(name: string, properties: P) {
     // Default properties
     const props: P = {
       ...properties,
-      label: properties.label ?? name
+      label: properties.label ?? name,
     }
 
     checkFieldProperties(name, props)
@@ -102,7 +102,7 @@ class SchemaField<P extends FieldProperties> {
    * @param value
    * @param options
    */
-  clean (value?: any, options = {}): string | undefined {
+  clean(value?: any, options = {}): string | undefined {
     if (value == null) {
       return value
     }
@@ -139,133 +139,133 @@ class SchemaField<P extends FieldProperties> {
   /**
    * Returns field's allowed values.
    */
-  getAllowed (): P['allowed'] {
+  getAllowed(): P['allowed'] {
     return this.properties.allowed
   }
 
   /**
    * Returns field's denied values.
    */
-  getDenied (): P['denied'] {
+  getDenied(): P['denied'] {
     return this.properties.denied
   }
 
   /**
    * Returns the field's exclusive maximum value.
    */
-  getExclusiveMaximum (): P['exclusiveMaximum'] {
+  getExclusiveMaximum(): P['exclusiveMaximum'] {
     return this.properties.exclusiveMaximum
   }
 
   /**
    * Returns the field's exclusive minimum value.
    */
-  getExclusiveMinimum (): P['exclusiveMinimum'] {
+  getExclusiveMinimum(): P['exclusiveMinimum'] {
     return this.properties.exclusiveMinimum
   }
 
   /**
    * Returns field's format.
    */
-  getFormat (): P['format'] {
+  getFormat(): P['format'] {
     return this.properties.format
   }
 
   /**
    * Returns field's items.
    */
-  getItems (): P['items'] {
+  getItems(): P['items'] {
     return this.properties.items
   }
 
   /**
    * Returns field's label.
    */
-  getLabel (): P['label'] {
+  getLabel(): P['label'] {
     return this.properties.label
   }
 
   /**
    * Returns field's length.
    */
-  getLength (): P['length'] {
+  getLength(): P['length'] {
     return this.properties.length
   }
 
   /**
    * Returns field's maximal value.
    */
-  getMax (): P['max'] {
+  getMax(): P['max'] {
     return this.properties.max
   }
 
   /**
    * Returns field's maximal length.
    */
-  getMaxLength (): P['maxLength'] {
+  getMaxLength(): P['maxLength'] {
     return this.properties.maxLength
   }
 
   /**
    * Returns field's maximal words.
    */
-  getMaxWords (): P['maxWords'] {
+  getMaxWords(): P['maxWords'] {
     return this.properties.maxWords
   }
 
   /**
    * Returns field's minimal value.
    */
-  getMin (): P['min'] {
+  getMin(): P['min'] {
     return this.properties.min
   }
 
   /**
    * Returns field's minimal length.
    */
-  getMinLength (): P['minLength'] {
+  getMinLength(): P['minLength'] {
     return this.properties.minLength
   }
 
   /**
    * Returns field's minimal words.
    */
-  getMinWords (): P['minWords'] {
+  getMinWords(): P['minWords'] {
     return this.properties.minWords
   }
 
   /**
    * Returns field name.
    */
-  getName (): string {
+  getName(): string {
     return this.name
   }
 
   /**
    * Returns field's pattern (regular expression).
    */
-  getPattern (): P['pattern'] {
+  getPattern(): P['pattern'] {
     return this.properties.pattern
   }
 
   /**
    * Returns a copy of the field's properties.
    */
-  getProperties (): P {
+  getProperties(): P {
     return deepExtend({}, this.properties)
   }
 
   /**
    * Returns field's type.
    */
-  getType (): P['type'] {
+  getType(): P['type'] {
     return this.properties.type
   }
 
   /**
    * Checks if field is required
    */
-  isRequired (): P['required'] {
+  isRequired(): P['required'] {
     return this.properties.required ?? false
   }
 
@@ -274,7 +274,7 @@ class SchemaField<P extends FieldProperties> {
    * @param value
    * @param options
    */
-  isValid (value: any, options?: ValidateOptions): boolean {
+  isValid(value: any, options?: ValidateOptions): boolean {
     try {
       this.validate(value, options)
       return true
@@ -287,7 +287,7 @@ class SchemaField<P extends FieldProperties> {
    * Parses a value.
    * @param value
    */
-  parse<E> (value: any): E | null {
+  parse<E>(value: any): E | null {
     if (value == null) {
       return null
     }
@@ -326,7 +326,7 @@ class SchemaField<P extends FieldProperties> {
    * @param value
    * @param options
    */
-  validate (value: any, options?: ValidateOptions) {
+  validate(value: any, options?: ValidateOptions) {
     let newVal
 
     // Clone value.
@@ -349,16 +349,13 @@ class SchemaField<P extends FieldProperties> {
       // Sets validation context.
       context: {
         ...options?.context,
-        [this.name]: newVal
+        [this.name]: newVal,
       },
       // Sets validation path.
-      path: options?.path ? joinPath(options?.path, this.name) : this.name
+      path: options?.path ? joinPath(options?.path, this.name) : this.name,
     }
 
-    const {
-      context,
-      path
-    } = opts
+    const { context, path } = opts
     const props = this.properties
     const label = props.label ?? this.name
     const isRequired: boolean = props.required ?? false
@@ -398,17 +395,19 @@ class SchemaField<P extends FieldProperties> {
           props.type.validate(newVal, {
             ...opts,
             context,
-            path
+            path,
           })
         }
       } else if (typeof props.type === 'function') {
         // todo remove in v5
         // Check if value is an instance of the function.
         if (!(newVal instanceof props.type)) {
-          throw new FieldTypeError(label,
+          throw new FieldTypeError(
+            label,
             // @ts-ignore
             props.type.name,
-            path)
+            path,
+          )
         }
       } else if (props.type instanceof Array) {
         // Check different types (ex: ['string', 'number'])
@@ -451,7 +450,11 @@ class SchemaField<P extends FieldProperties> {
     }
 
     // Check that items are unique
-    if (props.uniqueItems != null && newVal instanceof Array && computeValue(props.uniqueItems, context)) {
+    if (
+      props.uniqueItems != null &&
+      newVal instanceof Array &&
+      computeValue(props.uniqueItems, context)
+    ) {
       checkUniqueItems(newVal, label, path)
     }
     // Check allowed values

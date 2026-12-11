@@ -2,7 +2,6 @@
   "name": "@jalik/schema",
   "version": "4.2.0",
   "description": "A utility to validate complex objects using schemas",
-  "license": "MIT",
   "keywords": [
     "check",
     "clean",
@@ -11,6 +10,10 @@
     "schema",
     "validation"
   ],
+  "bugs": {
+    "url": "https://github.com/jalik/js-schema/issues"
+  },
+  "license": "MIT",
   "author": {
     "name": "Karl Stein",
     "email": "karl.stein.pro@gmail.com",
@@ -20,14 +23,14 @@
     "type": "git",
     "url": "https://github.com/jalik/js-schema.git"
   },
-  "bugs": {
-    "url": "https://github.com/jalik/js-schema/issues"
-  },
-  "sideEffects": false,
+  "files": [
+    "esm"
+  ],
   "type": "module",
+  "sideEffects": false,
   "main": "./esm/index.js",
-  "types": "./esm/index.d.ts",
   "module": "./esm/index.js",
+  "types": "./esm/index.d.ts",
   "exports": {
     ".": {
       "types": "./esm/index.d.ts",
@@ -38,12 +41,10 @@
       "import": "./esm/locales/*.js"
     }
   },
-  "files": [
-    "esm"
-  ],
   "scripts": {
     "build": "rimraf ./esm && tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
+    "format": "oxfmt",
     "lint": "oxlint",
     "lint-fix": "oxlint --fix",
     "prepare": "npm run build",
@@ -57,6 +58,7 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
+    "oxfmt": "^0.82.0",
     "oxlint": "~1.10.0",
     "rimraf": "^5.0.1",
     "typescript": "^5.6.3",

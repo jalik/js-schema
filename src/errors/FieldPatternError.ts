@@ -9,7 +9,7 @@ import FieldError from './FieldError.js'
 class FieldPatternError extends FieldError {
   public pattern: RegExp
 
-  constructor (field: string, pattern: RegExp, path: string) {
+  constructor(field: string, pattern: RegExp, path: string) {
     super(field, path, ERROR_FIELD_PATTERN)
     Object.setPrototypeOf(this, FieldPatternError.prototype)
     this.pattern = pattern

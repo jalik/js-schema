@@ -5,12 +5,16 @@
 
 import FieldAllowedError from './errors/FieldAllowedError.js'
 import FieldDeniedError from './errors/FieldDeniedError.js'
+import FieldExclusiveMaximumError from './errors/FieldExclusiveMaxError.js'
+import FieldExclusiveMinimumError from './errors/FieldExclusiveMinError.js'
 import FieldFormatError from './errors/FieldFormatError.js'
 import FieldLengthError from './errors/FieldLengthError.js'
 import FieldMaxError from './errors/FieldMaxError.js'
+import FieldMaxItemsError from './errors/FieldMaxItemsError.js'
 import FieldMaxLengthError from './errors/FieldMaxLengthError.js'
 import FieldMaxWordsError from './errors/FieldMaxWordsError.js'
 import FieldMinError from './errors/FieldMinError.js'
+import FieldMinItemsError from './errors/FieldMinItemsError.js'
 import FieldMinLengthError from './errors/FieldMinLengthError.js'
 import FieldMinWordsError from './errors/FieldMinWordsError.js'
 import FieldMultipleOfError from './errors/FieldMultipleOfError.js'
@@ -30,13 +34,9 @@ import {
 } from './regex.js'
 import Schema from './Schema.js'
 import { FieldProperties } from './SchemaField.js'
-import FieldMinItemsError from './errors/FieldMinItemsError.js'
-import FieldMaxItemsError from './errors/FieldMaxItemsError.js'
-import FieldExclusiveMaximumError from './errors/FieldExclusiveMaxError.js'
-import FieldExclusiveMinimumError from './errors/FieldExclusiveMinError.js'
 
 export type FieldFormat =
-  'date'
+  | 'date'
   | 'datetime'
   | 'date-time'
   // todo add 'duration'
@@ -53,7 +53,7 @@ export type FieldMinMax = number | Date
 export type FieldPattern = string | RegExp
 
 export type FieldType =
-  'array'
+  | 'array'
   | 'boolean'
   | 'function' // todo remove in v5
   | 'integer'
@@ -98,7 +98,7 @@ const FIELD_PROPERTIES: (keyof FieldProperties)[] = [
   'prepare',
   'required',
   'type',
-  'uniqueItems'
+  'uniqueItems',
 ]
 
 /**
@@ -108,7 +108,7 @@ const FIELD_PROPERTIES: (keyof FieldProperties)[] = [
  * @param label
  * @param path
  */
-export function checkAllowed (allowed: any[], value: any, label: string, path: string): void {
+export function checkAllowed(allowed: any[], value: any, label: string, path: string): void {
   if (value instanceof Array) {
     for (let i = 0; i < value.length; i += 1) {
       if (!allowed.includes(value[i])) {
@@ -127,7 +127,7 @@ export function checkAllowed (allowed: any[], value: any, label: string, path: s
  * @param label
  * @param path
  */
-export function checkDenied (denied: any[], value: any, label: string, path: string): void {
+export function checkDenied(denied: any[], value: any, label: string, path: string): void {
   if (value instanceof Array) {
     for (let i = 0; i < value.length; i += 1) {
       if (denied.includes(value[i])) {
@@ -146,7 +146,12 @@ export function checkDenied (denied: any[], value: any, label: string, path: str
  * @param label
  * @param path
  */
-export function checkExclusiveMaximum (max: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
+export function checkExclusiveMaximum(
+  max: FieldMinMax,
+  value: FieldMinMax,
+  label: string,
+  path: string,
+): void {
   if (value >= max) {
     throw new FieldExclusiveMaximumError(label, max, path)
   }
@@ -159,7 +164,12 @@ export function checkExclusiveMaximum (max: FieldMinMax, value: FieldMinMax, lab
  * @param label
  * @param path
  */
-export function checkExclusiveMinimum (min: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
+export function checkExclusiveMinimum(
+  min: FieldMinMax,
+  value: FieldMinMax,
+  label: string,
+  path: string,
+): void {
   if (value <= min) {
     throw new FieldExclusiveMinimumError(label, min, path)
   }
@@ -170,7 +180,7 @@ export function checkExclusiveMinimum (min: FieldMinMax, value: FieldMinMax, lab
  * @param name
  * @param props
  */
-export function checkFieldProperties (name: string, props: FieldProperties): void {
+export function checkFieldProperties(name: string, props: FieldProperties): void {
   // Check unknown properties.
   const keys = Object.keys(props)
   keys.forEach((prop) => {
@@ -196,16 +206,17 @@ export function checkFieldProperties (name: string, props: FieldProperties): voi
   }
 
   // Check conflicting options.
-  const {
-    allowed,
-    denied
-  } = props
+  const { allowed, denied } = props
   if (allowed && denied) {
     throw new TypeError('allowed and denied cannot be defined together')
   }
 
   // Check allowed values
-  if (typeof allowed !== 'undefined' && !(allowed instanceof Array) && typeof allowed !== 'function') {
+  if (
+    typeof allowed !== 'undefined' &&
+    !(allowed instanceof Array) &&
+    typeof allowed !== 'function'
+  ) {
     throw new TypeError(`${name}.allowed must be an array or function`)
   }
 
@@ -251,7 +262,10 @@ export function checkFieldProperties (name: string, props: FieldProperties): voi
 
   // Check max value
   const { max } = props
-  if (!['undefined', 'function', 'number', 'string'].includes(typeof max) && !(max instanceof Date)) {
+  if (
+    !['undefined', 'function', 'number', 'string'].includes(typeof max) &&
+    !(max instanceof Date)
+  ) {
     throw new TypeError(`${name}.max must be a date, number, string or function`)
   }
 
@@ -269,7 +283,10 @@ export function checkFieldProperties (name: string, props: FieldProperties): voi
 
   // Check min value
   const { min } = props
-  if (!['undefined', 'function', 'number', 'string'].includes(typeof min) && !(min instanceof Date)) {
+  if (
+    !['undefined', 'function', 'number', 'string'].includes(typeof min) &&
+    !(min instanceof Date)
+  ) {
     throw new TypeError(`${name}.min must be a date, number, string or function`)
   }
 
@@ -299,7 +316,10 @@ export function checkFieldProperties (name: string, props: FieldProperties): voi
 
   // Check pattern (regular expression)
   const { pattern } = props
-  if (!['undefined', 'string', 'object', 'function'].includes(typeof pattern) && !(pattern instanceof RegExp)) {
+  if (
+    !['undefined', 'string', 'object', 'function'].includes(typeof pattern) &&
+    !(pattern instanceof RegExp)
+  ) {
     throw new TypeError(`${name}.pattern must be a string, a RegExp or function`)
   }
 
@@ -317,7 +337,7 @@ export function checkFieldProperties (name: string, props: FieldProperties): voi
  * @param label
  * @param path
  */
-export function checkFormat (format: FieldFormat, value: string, label: string, path: string) {
+export function checkFormat(format: FieldFormat, value: string, label: string, path: string) {
   let regexp
 
   switch (format) {
@@ -362,9 +382,14 @@ export function checkFormat (format: FieldFormat, value: string, label: string, 
  * @param label
  * @param path
  */
-export function checkLength (length: number, value: {
-  length: number
-}, label: string, path: string): void {
+export function checkLength(
+  length: number,
+  value: {
+    length: number
+  },
+  label: string,
+  path: string,
+): void {
   if (value.length !== length) {
     throw new FieldLengthError(label, length, path)
   }
@@ -377,7 +402,7 @@ export function checkLength (length: number, value: {
  * @param label
  * @param path
  */
-export function checkMax (max: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
+export function checkMax(max: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
   if (value > max) {
     throw new FieldMaxError(label, max, path)
   }
@@ -390,7 +415,7 @@ export function checkMax (max: FieldMinMax, value: FieldMinMax, label: string, p
  * @param label
  * @param path
  */
-export function checkMaxItems (maxItems: number, value: any[], label: string, path: string): void {
+export function checkMaxItems(maxItems: number, value: any[], label: string, path: string): void {
   if (value.length > maxItems) {
     throw new FieldMaxItemsError(label, maxItems, path)
   }
@@ -403,9 +428,14 @@ export function checkMaxItems (maxItems: number, value: any[], label: string, pa
  * @param label
  * @param path
  */
-export function checkMaxLength (maxLength: number, value: {
-  length: number
-}, label: string, path: string): void {
+export function checkMaxLength(
+  maxLength: number,
+  value: {
+    length: number
+  },
+  label: string,
+  path: string,
+): void {
   if (value.length > maxLength) {
     throw new FieldMaxLengthError(label, maxLength, path)
   }
@@ -418,7 +448,7 @@ export function checkMaxLength (maxLength: number, value: {
  * @param label
  * @param path
  */
-export function checkMaxWords (maxWords: number, value: string, label: string, path: string): void {
+export function checkMaxWords(maxWords: number, value: string, label: string, path: string): void {
   if (value.split(' ').length > maxWords) {
     throw new FieldMaxWordsError(label, maxWords, path)
   }
@@ -431,7 +461,7 @@ export function checkMaxWords (maxWords: number, value: string, label: string, p
  * @param label
  * @param path
  */
-export function checkMin (min: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
+export function checkMin(min: FieldMinMax, value: FieldMinMax, label: string, path: string): void {
   if (typeof min !== 'undefined' && value < min) {
     throw new FieldMinError(label, min, path)
   }
@@ -444,7 +474,7 @@ export function checkMin (min: FieldMinMax, value: FieldMinMax, label: string, p
  * @param label
  * @param path
  */
-export function checkMinItems (minItems: number, value: any[], label: string, path: string): void {
+export function checkMinItems(minItems: number, value: any[], label: string, path: string): void {
   if (value.length < minItems) {
     throw new FieldMinItemsError(label, minItems, path)
   }
@@ -457,9 +487,14 @@ export function checkMinItems (minItems: number, value: any[], label: string, pa
  * @param label
  * @param path
  */
-export function checkMinLength (minLength: number, value: {
-  length: number
-}, label: string, path: string): void {
+export function checkMinLength(
+  minLength: number,
+  value: {
+    length: number
+  },
+  label: string,
+  path: string,
+): void {
   if (value.length < minLength) {
     throw new FieldMinLengthError(label, minLength, path)
   }
@@ -472,7 +507,7 @@ export function checkMinLength (minLength: number, value: {
  * @param label
  * @param path
  */
-export function checkMinWords (minWords: number, value: string, label: string, path: string): void {
+export function checkMinWords(minWords: number, value: string, label: string, path: string): void {
   if (value.split(' ').length < minWords) {
     throw new FieldMinWordsError(label, minWords, path)
   }
@@ -485,7 +520,7 @@ export function checkMinWords (minWords: number, value: string, label: string, p
  * @param label
  * @param path
  */
-export function checkMultipleOf (multipleOf: number, value: number, label: string, path: string) {
+export function checkMultipleOf(multipleOf: number, value: number, label: string, path: string) {
   if (value % multipleOf !== 0) {
     throw new FieldMultipleOfError(label, multipleOf, path)
   }
@@ -498,7 +533,12 @@ export function checkMultipleOf (multipleOf: number, value: number, label: strin
  * @param label
  * @param path
  */
-export function checkPattern (pattern: FieldPattern, value: string, label: string, path: string): void {
+export function checkPattern(
+  pattern: FieldPattern,
+  value: string,
+  label: string,
+  path: string,
+): void {
   const regex = typeof pattern === 'string' ? new RegExp(pattern) : pattern
 
   if (!regex.test(value)) {
@@ -513,7 +553,7 @@ export function checkPattern (pattern: FieldPattern, value: string, label: strin
  * @param label
  * @param path
  */
-export function checkRequired (required: boolean, value: any, label: string, path: string): void {
+export function checkRequired(required: boolean, value: any, label: string, path: string): void {
   if (required && value == null) {
     throw new FieldRequiredError(label, path)
   }
@@ -526,11 +566,11 @@ export function checkRequired (required: boolean, value: any, label: string, pat
  * @param label
  * @param path
  */
-export function checkType (
+export function checkType(
   type: FieldType,
   value: any[] | boolean | null | number | object | string | ((...args: any[]) => void),
   label: string,
-  path: string
+  path: string,
 ): void {
   if (typeof type === 'string') {
     switch (type) {
@@ -588,11 +628,11 @@ export function checkType (
  * @param label
  * @param path
  */
-export function checkTypeArray (
+export function checkTypeArray(
   types: Array<FieldType>,
   values: Array<any[] | boolean | number | object | string | ((...args: any[]) => void)>,
   label: string,
-  path: string
+  path: string,
 ): void {
   for (let i = 0; i < values.length; i += 1) {
     let oneOf = false
@@ -617,7 +657,7 @@ export function checkTypeArray (
  * @param label
  * @param path
  */
-export function checkUniqueItems (items: any[], label: string, path: string) {
+export function checkUniqueItems(items: any[], label: string, path: string) {
   const dict = new Map()
 
   for (let i = 0; i < items.length; i += 1) {
