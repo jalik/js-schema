@@ -2,6 +2,7 @@
 
 ## v5
 
+- [ ] fi: isValid(undefined) should be false with `required: true`
 - do not set default value for array (schema L370)
 - rename `max` to `maximum`
 - rename `min` to `minimum`

@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.1 (2026-12-10)
+
+- fix: export TypeScript types that were previously available in the dist path
+
 ## v5.0.0 (2026-12-10)
 
 ### Breaking changes
