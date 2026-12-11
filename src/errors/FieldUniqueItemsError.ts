@@ -1,10 +1,10 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { ERROR_FIELD_UNIQUE_ITEMS } from '../errors'
-import FieldError from './FieldError'
+import { ERROR_FIELD_UNIQUE_ITEMS } from '../errors.js'
+import FieldError from './FieldError.js'
 
 class FieldUniqueItemsError extends FieldError {
   constructor (field: string, path: string) {

@@ -1,10 +1,10 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import FieldError from './errors/FieldError'
-import { ErrorMessages } from './errors'
+import FieldError from './errors/FieldError.js'
+import { ErrorMessages } from './errors.js'
 
 export type LocaleData = {
   [key: string]: string;

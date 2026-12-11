@@ -1,6 +1,6 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2023 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
 import errors, {
@@ -23,12 +23,12 @@ import errors, {
   ERROR_FIELD_TYPE,
   ERROR_FIELD_UNIQUE_ITEMS,
   ERROR_FIELD_UNKNOWN,
-  ERROR_VALIDATION
-} from './errors'
-import { getErrorMessage, setLocaleMessages } from './locale'
-import FieldError from './errors/FieldError'
-import Schema from './Schema'
-import SchemaField from './SchemaField'
+  ERROR_VALIDATION,
+} from './errors.js'
+import { getErrorMessage, setLocaleMessages } from './locale.js'
+import FieldError from './errors/FieldError.js'
+import Schema from './Schema.js'
+import SchemaField from './SchemaField.js'
 
 export {
   ERROR_FIELD_ALLOWED,

@@ -1,10 +1,10 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { ERROR_FIELD_FORMAT } from '../errors'
-import FieldError from './FieldError'
+import { ERROR_FIELD_FORMAT } from '../errors.js'
+import FieldError from './FieldError.js'
 
 class FieldFormatError extends FieldError {
   public format: string

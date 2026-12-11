@@ -1,6 +1,6 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
 import {
@@ -25,9 +25,9 @@ import {
   ERROR_FIELD_TYPE,
   ERROR_FIELD_UNIQUE_ITEMS,
   ERROR_FIELD_UNKNOWN,
-  ERROR_VALIDATION
-} from '../errors'
-import { LocaleData } from '../locale'
+  ERROR_VALIDATION,
+} from '../errors.js'
+import { LocaleData } from '../locale.js'
 
 const en: LocaleData = {
   [ERROR_FIELD_ALLOWED]: 'The field must contain an allowed value ({allowed}).',

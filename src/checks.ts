@@ -1,23 +1,23 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import FieldAllowedError from './errors/FieldAllowedError'
-import FieldDeniedError from './errors/FieldDeniedError'
-import FieldFormatError from './errors/FieldFormatError'
-import FieldLengthError from './errors/FieldLengthError'
-import FieldMaxError from './errors/FieldMaxError'
-import FieldMaxLengthError from './errors/FieldMaxLengthError'
-import FieldMaxWordsError from './errors/FieldMaxWordsError'
-import FieldMinError from './errors/FieldMinError'
-import FieldMinLengthError from './errors/FieldMinLengthError'
-import FieldMinWordsError from './errors/FieldMinWordsError'
-import FieldMultipleOfError from './errors/FieldMultipleOfError'
-import FieldPatternError from './errors/FieldPatternError'
-import FieldRequiredError from './errors/FieldRequiredError'
-import FieldTypeError from './errors/FieldTypeError'
-import FieldUniqueItemsError from './errors/FieldUniqueItemsError'
+import FieldAllowedError from './errors/FieldAllowedError.js'
+import FieldDeniedError from './errors/FieldDeniedError.js'
+import FieldFormatError from './errors/FieldFormatError.js'
+import FieldLengthError from './errors/FieldLengthError.js'
+import FieldMaxError from './errors/FieldMaxError.js'
+import FieldMaxLengthError from './errors/FieldMaxLengthError.js'
+import FieldMaxWordsError from './errors/FieldMaxWordsError.js'
+import FieldMinError from './errors/FieldMinError.js'
+import FieldMinLengthError from './errors/FieldMinLengthError.js'
+import FieldMinWordsError from './errors/FieldMinWordsError.js'
+import FieldMultipleOfError from './errors/FieldMultipleOfError.js'
+import FieldPatternError from './errors/FieldPatternError.js'
+import FieldRequiredError from './errors/FieldRequiredError.js'
+import FieldTypeError from './errors/FieldTypeError.js'
+import FieldUniqueItemsError from './errors/FieldUniqueItemsError.js'
 import {
   DateRegExp,
   DateTimeRegExp,
@@ -26,14 +26,14 @@ import {
   IPv4RegExp,
   IPv6RegExp,
   TimeRegExp,
-  UriRegExp
-} from './regex'
-import Schema from './Schema'
-import { FieldProperties } from './SchemaField'
-import FieldMinItemsError from './errors/FieldMinItemsError'
-import FieldMaxItemsError from './errors/FieldMaxItemsError'
-import FieldExclusiveMaximumError from './errors/FieldExclusiveMaxError'
-import FieldExclusiveMinimumError from './errors/FieldExclusiveMinError'
+  UriRegExp,
+} from './regex.js'
+import Schema from './Schema.js'
+import { FieldProperties } from './SchemaField.js'
+import FieldMinItemsError from './errors/FieldMinItemsError.js'
+import FieldMaxItemsError from './errors/FieldMaxItemsError.js'
+import FieldExclusiveMaximumError from './errors/FieldExclusiveMaxError.js'
+import FieldExclusiveMinimumError from './errors/FieldExclusiveMinError.js'
 
 export type FieldFormat =
   'date'

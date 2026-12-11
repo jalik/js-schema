@@ -24,25 +24,32 @@
     "url": "https://github.com/jalik/js-schema/issues"
   },
   "sideEffects": false,
-  "esnext": "./esm/index.js",
-  "main": "./dist/index.js",
+  "type": "module",
+  "main": "./esm/index.js",
+  "types": "./esm/index.d.ts",
   "module": "./esm/index.js",
+  "exports": {
+    ".": {
+      "types": "./esm/index.d.ts",
+      "import": "./esm/index.js"
+    },
+    "./locales/*": {
+      "types": "./esm/locales/*.d.ts",
+      "import": "./esm/locales/*.js"
+    }
+  },
   "files": [
-    "/dist",
-    "/esm"
+    "esm"
   ],
   "scripts": {
-    "build": "npm run build-cjs && npm run build-esm",
-    "build-cjs": "tsc -p tsconfig.cjs.json",
-    "build-esm": "tsc",
-    "clean": "rimraf ./dist ./esm",
-    "dev-cjs": "tsc --watch -p tsconfig.cjs.json",
-    "dev-esm": "tsc --watch",
-    "dev": "concurrently 'npm:dev-*'",
-    "lint": "oxlint src test",
-    "lint-fix": "oxlint --fix src test",
-    "prepare": "npm run clean && npm run build",
+    "build": "rimraf ./esm && tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "lint": "oxlint",
+    "lint-fix": "oxlint --fix",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run lint && npm test",
+    "preversion": "npm run prepublishOnly",
+    "pretest": "npm run build",
     "test": "vitest run --coverage"
   },
   "dependencies": {
@@ -50,7 +57,6 @@
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
-    "concurrently": "^9.1.0",
     "oxlint": "~1.10.0",
     "rimraf": "^5.0.1",
     "typescript": "^5.6.3",

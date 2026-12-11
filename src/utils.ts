@@ -1,9 +1,9 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2023 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { Computable } from './checks'
+import { Computable } from './checks.js'
 
 /**
  * Returns the value of the object.

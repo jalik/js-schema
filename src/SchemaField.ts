@@ -1,9 +1,9 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import deepExtend from '@jalik/deep-extend'
+import deepExtendModule from '@jalik/deep-extend'
 import {
   checkAllowed,
   checkDenied,
@@ -30,13 +30,20 @@ import {
   FieldItems,
   FieldMinMax,
   FieldPattern,
-  FieldType
-} from './checks'
-import FieldError from './errors/FieldError'
-import FieldTypeError from './errors/FieldTypeError'
-import ValidationError, { FieldErrors } from './errors/ValidationError'
-import Schema from './Schema'
-import { computeValue, joinPath } from './utils'
+  FieldType,
+} from './checks.js'
+import FieldError from './errors/FieldError.js'
+import FieldTypeError from './errors/FieldTypeError.js'
+import ValidationError, { FieldErrors } from './errors/ValidationError.js'
+import Schema from './Schema.js'
+import { computeValue, joinPath } from './utils.js'
+
+const deepExtendModuleDefault = deepExtendModule as unknown as {
+  default?: typeof deepExtendModule.default
+}
+const deepExtend = (
+  deepExtendModuleDefault.default ?? deepExtendModule
+) as unknown as typeof deepExtendModule.default
 
 type ValidateOptions = {
   clean?: boolean;

@@ -1,11 +1,11 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { ERROR_FIELD_MIN } from '../errors'
-import FieldError from './FieldError'
-import { FieldMinMax } from '../checks'
+import { ERROR_FIELD_MIN } from '../errors.js'
+import FieldError from './FieldError.js'
+import { FieldMinMax } from '../checks.js'
 
 class FieldMinError extends FieldError {
   public min: FieldMinMax

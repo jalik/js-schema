@@ -1,9 +1,9 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2024 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { ERROR_FIELD_INVALID } from '../errors'
+import { ERROR_FIELD_INVALID } from '../errors.js'
 
 class FieldError extends Error {
   public field: string

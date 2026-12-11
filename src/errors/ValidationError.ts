@@ -1,10 +1,10 @@
 /*
  * The MIT License (MIT)
- * Copyright (c) 2023 Karl STEIN
+ * Copyright (c) 2026 Karl STEIN
  */
 
-import { ERROR_VALIDATION } from '../errors'
-import FieldError from './FieldError'
+import { ERROR_VALIDATION } from '../errors.js'
+import FieldError from './FieldError.js'
 
 export interface FieldErrors {
   [key: string]: FieldError;
