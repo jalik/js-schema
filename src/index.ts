@@ -30,6 +30,19 @@ import { getErrorMessage, setLocaleMessages } from './locale.js'
 import Schema from './Schema.js'
 import SchemaField from './SchemaField.js'
 
+export type {
+  FieldFormat,
+  FieldMinMax,
+  FieldPattern,
+  FieldType,
+  FieldItems,
+  Computable,
+} from './checks.js'
+export type { ErrorMessages } from './errors.js'
+export type { LocaleData } from './locale.js'
+export type { PartialFields, RequiredFields } from './Schema.js'
+export type { FieldProperties } from './SchemaField.js'
+
 export {
   ERROR_FIELD_ALLOWED,
   ERROR_FIELD_DENIED,
