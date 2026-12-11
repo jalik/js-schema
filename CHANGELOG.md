@@ -1,5 +1,20 @@
 # Changelog
 
+## v5.0.0 (2026-12-10)
+
+### Breaking changes
+
+- chore: migrate to ESM-only package
+
+### Other changes
+
+- fix: fix email regex to allow Plus (+) sign in the first part of the address
+- deps: replace eslint with oxlint for linting
+- deps: replace jest with vitest for testing
+- deps: add oxfmt to format code
+- deps: upgrade to typescript v7
+- deps: updrage dependencies
+
 ## v4.2.0 (2024-11-15)
 
 - deprecate: `schema.without()`, use `schema.omit()` instead
@@ -363,9 +378,9 @@
 - Added method `Schema.addField(name, props)`
 - Added method `Schema.clone()`
 - Added method `Schema.update(fields)`
-- Moves `Schema.cleanField()` to  `SchemaField.clean()`
-- Moves `Schema.dynamicValue()` to  `SchemaField.dynamicValue()`
-- Moves `Schema.validateField()` to  `SchemaField.validate()`
+- Moves `Schema.cleanField()` to `SchemaField.clean()`
+- Moves `Schema.dynamicValue()` to `SchemaField.dynamicValue()`
+- Moves `Schema.validateField()` to `SchemaField.validate()`
 
 ## v0.2.8
 
