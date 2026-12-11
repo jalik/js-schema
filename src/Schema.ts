@@ -3,19 +3,13 @@
  * Copyright (c) 2026 Karl STEIN
  */
 
-import deepExtendModule from '@jalik/deep-extend'
+import { deepExtend } from '@jalik/deep-extend'
 
 import FieldError from './errors/FieldError.js'
 import FieldResolutionError from './errors/FieldResolutionError.js'
 import FieldUnknownError from './errors/FieldUnknownError.js'
 import ValidationError, { FieldErrors } from './errors/ValidationError.js'
 import SchemaField, { FieldProperties } from './SchemaField.js'
-
-const deepExtendModuleDefault = deepExtendModule as unknown as {
-  default?: typeof deepExtendModule.default
-}
-const deepExtend = (deepExtendModuleDefault.default ??
-  deepExtendModule) as unknown as typeof deepExtendModule.default
 
 type Fields<K extends string | number | symbol = string> = Record<K, FieldProperties>
 
