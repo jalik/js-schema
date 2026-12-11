@@ -5,11 +5,11 @@
 
 import { describe, expect, it } from 'vitest'
 
-import FieldRequiredError from '../src/errors/FieldRequiredError'
-import FieldResolutionError from '../src/errors/FieldResolutionError'
-import FieldUnknownError from '../src/errors/FieldUnknownError'
-import ValidationError from '../src/errors/ValidationError'
-import Schema from '../src/Schema'
+import FieldRequiredError from '../src/errors/FieldRequiredError.js'
+import FieldResolutionError from '../src/errors/FieldResolutionError.js'
+import FieldUnknownError from '../src/errors/FieldUnknownError.js'
+import ValidationError from '../src/errors/ValidationError.js'
+import Schema from '../src/Schema.js'
 
 describe('Schema', () => {
   const StringSchema = new Schema({
@@ -230,30 +230,33 @@ describe('Schema', () => {
         items: { type: EmailSchema },
       },
     })
+    const NestedSchema = new Schema({
+      email: { type: EmailSchema },
+    })
 
     it('should return field properties with dot syntax', () => {
-      expect(() => {
-        UserSchema.resolveField('emails[0].address').getType()
-      }).not.toThrow()
-
-      expect(() => {
-        ParentSchema.resolveField('child.phones.number').getType()
-        ParentSchema.resolveField('child.phones[0].number').getType()
-      }).not.toThrow()
+      expect(NestedSchema.resolveField('email.address')).toBe(EmailSchema.getField('address'))
+      expect(UserSchema.resolveField('emails[0].address')).toBe(EmailSchema.getField('address'))
+      expect(ParentSchema.resolveField('child.phones.number')).toBe(PhoneSchema.getField('number'))
+      expect(ParentSchema.resolveField('child.phones[0].number')).toBe(
+        PhoneSchema.getField('number'),
+      )
     })
 
     it('should return field properties with bracket syntax', () => {
-      expect(() => {
-        ParentSchema.resolveField('child[phones][number]').getType()
-        ParentSchema.resolveField('child[phones][0][number]').getType()
-      }).not.toThrow()
+      expect(ParentSchema.resolveField('child[phones][number]')).toBe(
+        PhoneSchema.getField('number'),
+      )
+      expect(ParentSchema.resolveField('child[phones][0][number]')).toBe(
+        PhoneSchema.getField('number'),
+      )
     })
 
     it('should return field properties with mixed syntax (dot + bracket)', () => {
-      expect(() => {
-        ParentSchema.resolveField('child.phones[number]').getType()
-        ParentSchema.resolveField('child.phones[0][number]').getType()
-      }).not.toThrow()
+      expect(ParentSchema.resolveField('child.phones[number]')).toBe(PhoneSchema.getField('number'))
+      expect(ParentSchema.resolveField('child.phones[0][number]')).toBe(
+        PhoneSchema.getField('number'),
+      )
     })
 
     describe('with invalid path', () => {
@@ -263,6 +266,9 @@ describe('Schema', () => {
         }).toThrow(FieldResolutionError)
         expect(() => {
           ParentSchema.resolveField('child.phones[0].unknown')
+        }).toThrow(FieldResolutionError)
+        expect(() => {
+          EmailSchema.resolveField('address.subfield')
         }).toThrow(FieldResolutionError)
       })
     })

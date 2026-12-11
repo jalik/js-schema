@@ -345,17 +345,13 @@ class Schema<F extends Fields = Fields> {
     // Get nested field
     if (typeof subPath === 'string' && subPath.length > 0) {
       const type = field.getType()
-      const props = field.getProperties()
+      const items = field.getItems()
 
       if (type instanceof Schema) {
         return type.resolveField(subPath, true)
       }
-      if (
-        typeof props.items !== 'undefined' &&
-        typeof props.items.type !== 'undefined' &&
-        props.items.type instanceof Schema
-      ) {
-        return props.items.type.resolveField(subPath, true)
+      if (items?.type instanceof Schema) {
+        return items.type.resolveField(subPath, true)
       }
     } else if (name in this.fields) {
       // @ts-ignore fixme TS error

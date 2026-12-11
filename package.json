@@ -54,7 +54,7 @@
     "test": "vitest run --coverage"
   },
   "dependencies": {
-    "@jalik/deep-extend": "^1.2.2"
+    "@jalik/deep-extend": "^3.0.2"
   },
   "devDependencies": {
     "@vitest/coverage-v8": "^5.1.2",
