@@ -136,7 +136,7 @@ class Schema<F extends Fields = Fields> {
    * @param name
    */
   getField<N extends keyof F>(name: N): SchemaFields<F>[N] {
-    return this.fields[name]
+    return this.resolveField(name)
   }
 
   /**
@@ -222,7 +222,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a copy of the object without unknown fields.
    * @param object
    */
-  removeUnknownFields(object: Record<string, unknown>): Schema<F> {
+  removeUnknownFields(object: Record<string, unknown>): unknown {
     if (object == null) {
       return object
     }

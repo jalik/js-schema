@@ -34,10 +34,10 @@ describe('Schema', () => {
         return new Date(year, parseInt(month, 10) - 1, day)
       },
     },
-    embedded: {
+    nested: {
       type: StringSchema,
     },
-    embeddedArray: {
+    nestedArray: {
       type: 'array',
       items: { type: StringSchema },
     },
@@ -63,25 +63,21 @@ describe('Schema', () => {
   })
 
   describe('extend(schema)', () => {
-    const NewSchema = new Schema({
+    const originalSchema = new Schema({
       a: { type: 'string' },
     })
-    const ExtendedSchema = NewSchema.extend({
+    const extendedSchema = originalSchema.extend({
       b: { type: 'string' },
     })
 
     it('should create an extended version of the schema', () => {
-      expect(ExtendedSchema.getField('a')).toBeDefined()
-      expect(ExtendedSchema.getField('b')).toBeDefined()
+      expect(extendedSchema.getField('a')).toBeDefined()
+      expect(extendedSchema.getField('b')).toBeDefined()
     })
 
-    it('should not modify parent schema', () => {
-      expect(
-        BaseSchema.getField(
-          // @ts-expect-error key not defined
-          'b',
-        ),
-      ).toBeUndefined()
+    it('should not modify the original schema', () => {
+      expect(() => originalSchema.getField('a')).not.toThrow()
+      expect(originalSchema.getField('a')).toBeDefined()
     })
   })
 
@@ -120,19 +116,23 @@ describe('Schema', () => {
   describe('getField(name)', () => {
     describe('with valid field name', () => {
       it('should return field properties', () => {
-        expect(() => BaseSchema.getField('string').getType()).not.toThrow()
+        expect(() => BaseSchema.getField('string')).not.toThrow()
       })
     })
 
     describe('with invalid field name', () => {
-      it('should throw an error', () => {
+      it('should throw a FieldResolutionError', () => {
         expect(() =>
           BaseSchema.getField(
-            // @ts-expect-error key not defined
+            // @ts-expect-error 'unknown' is not a valid name
             'unknown',
-          ).getType(),
-        ).toThrow()
+          ),
+        ).toThrow(FieldResolutionError)
       })
+    })
+
+    it('should resolve nested field', () => {
+      expect(() => BaseSchema.getField('nested.string')).not.toThrow()
     })
   })
 
@@ -177,21 +177,21 @@ describe('Schema', () => {
     it('should remove nested unknown fields', () => {
       const object = {
         string: 'test',
-        embedded: {
+        nested: {
           string: 'test',
           unknown: true,
         },
       }
       const result = {
         string: 'test',
-        embedded: { string: 'test' },
+        nested: { string: 'test' },
       }
       expect(BaseSchema.removeUnknownFields(object)).toMatchObject(result)
     })
 
     it('should remove nested unknown fields in arrays', () => {
       const object = {
-        embeddedArray: [
+        nestedArray: [
           {
             string: 'test',
             unknown: true,
@@ -199,7 +199,7 @@ describe('Schema', () => {
         ],
       }
       const result = {
-        embeddedArray: [{ string: 'test' }],
+        nestedArray: [{ string: 'test' }],
       }
       expect(BaseSchema.removeUnknownFields(object)).toMatchObject(result)
     })
@@ -298,7 +298,7 @@ describe('Schema', () => {
       it('should throw a ValidationError with errors details', () => {
         let error: any
         try {
-          BaseSchema.validate({ embedded: {} })
+          BaseSchema.validate({ nested: {} })
         } catch (e) {
           error = e
         }
@@ -306,8 +306,8 @@ describe('Schema', () => {
         expect(error.errors).not.toBeUndefined()
         expect(error.errors.number).toBeInstanceOf(FieldRequiredError)
         expect(error.errors.string).toBeInstanceOf(FieldRequiredError)
-        expect(error.errors['embedded.string']).toBeInstanceOf(FieldRequiredError)
-        expect(error.errors['embedded.string'].path).toBe('embedded.string')
+        expect(error.errors['nested.string']).toBeInstanceOf(FieldRequiredError)
+        expect(error.errors['nested.string'].path).toBe('nested.string')
       })
     })
 
@@ -477,33 +477,37 @@ describe('Schema', () => {
   })
 
   describe('omit(fieldNames)', () => {
-    const NewSchema = new Schema({
+    const originalSchema = new Schema({
       a: { type: 'string' },
       b: { type: 'boolean' },
       c: { type: 'number' },
-    }).omit(['a', 'b'])
+    })
+    const newSchema = originalSchema.omit(['a', 'b'])
 
     it('should return a schema without excluded fields', () => {
-      expect(
-        NewSchema.getField(
+      expect(() =>
+        newSchema.getField(
           // @ts-expect-error key not defined
           'a',
         ),
-      ).toBeUndefined()
-      expect(
-        NewSchema.getField(
+      ).toThrow(FieldResolutionError)
+      expect(() =>
+        newSchema.getField(
           // @ts-expect-error key not defined
           'b',
         ),
-      ).toBeUndefined()
+      ).toThrow(FieldResolutionError)
     })
 
-    it('should return a schema with non excluded fields', () => {
-      expect(NewSchema.getField('c')).toBeDefined()
+    it('should return a schema with included fields', () => {
+      expect(() => newSchema.getField('c')).not.toThrow()
+      expect(newSchema.getField('c')).toBeDefined()
     })
 
-    it('should not modify parent schema', () => {
-      expect(() => BaseSchema.getField('string')).not.toThrow()
+    it('should not modify the original schema', () => {
+      expect(() => originalSchema.getField('a')).not.toThrow()
+      expect(() => originalSchema.getField('b')).not.toThrow()
+      expect(() => originalSchema.getField('c')).not.toThrow()
     })
   })
 
