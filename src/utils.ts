@@ -10,7 +10,10 @@ import { Computable } from './checks.js'
  * @param value
  * @param context
  */
-export function computeValue<T>(value?: Computable<T>, context?: Record<string, unknown>): T | undefined {
+export function computeValue<T>(
+  value?: Computable<T>,
+  context?: Record<string, unknown>,
+): T | undefined {
   return typeof value === 'function'
     ? // fixme TS2349: This expression is not callable.
       // @ts-ignore

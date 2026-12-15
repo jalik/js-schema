@@ -15,6 +15,87 @@ type Fields<K extends string | number | symbol = string> = Record<K, FieldProper
 
 type SchemaFields<F extends Fields> = { [K in keyof F]: SchemaField<F[K]> }
 
+type NestedSchemaFields<P extends FieldProperties> = P extends { type: Schema<infer NF> }
+  ? NF
+  : P extends { items: { type: Schema<infer NF> } }
+    ? NF
+    : never
+
+type ItemSchemaFields<P extends FieldProperties> = P extends { items: { type: Schema<infer NF> } }
+  ? NF
+  : never
+
+type IsArrayField<P extends FieldProperties> = P extends { type: infer T }
+  ? T extends 'array' | unknown[]
+    ? true
+    : P extends { items: { type?: unknown } }
+      ? true
+      : false
+  : P extends { items: { type?: unknown } }
+    ? true
+    : false
+
+type PrefixNestedFieldEntries<K extends string, P extends FieldProperties, E> = E extends {
+  path: infer Path extends string
+  field: infer Field
+}
+  ? | FieldEntry<`${K}.${Path}` | `${K}[${Path}]` | `[${K}].${Path}` | `[${K}][${Path}]`, Field>
+    | (ItemSchemaFields<P> extends never
+        ? never
+        : FieldEntry<
+            | `${K}[${number}].${Path}`
+            | `${K}[${number}][${Path}]`
+            | `[${K}][${number}].${Path}`
+            | `[${K}][${number}][${Path}]`,
+            Field
+          >)
+  : never
+
+type FieldEntry<Path extends string, Field> = Path extends unknown
+  ? { path: Path; field: Field }
+  : never
+
+type NestedFieldEntries<
+  K extends string,
+  P extends FieldProperties,
+  Depth extends unknown[],
+> = Depth extends [unknown, ...infer Rest]
+  ? [NestedSchemaFields<P>] extends [never]
+    ? never
+    : NestedSchemaFields<P> extends infer NF extends Fields
+      ? PrefixNestedFieldEntries<K, P, FieldPathEntries<NF, Rest>>
+      : never
+  : never
+
+type FieldPathEntries<
+  F extends Fields,
+  Depth extends unknown[] = [1, 1, 1, 1, 1, 1],
+> = string extends keyof F
+  ? { path: string; field: SchemaField<FieldProperties> }
+  : {
+      [K in keyof F & string]:
+        | FieldEntry<K, SchemaFields<F>[K]>
+        | (IsArrayField<F[K]> extends true
+            ? FieldEntry<`${K}[${number}]` | `[${K}][${number}]`, SchemaFields<F>[K]>
+            : never)
+        | NestedFieldEntries<K, F[K], Depth>
+    }[keyof F & string]
+
+type FieldPath<F extends Fields> = FieldPathEntries<F>['path']
+
+type FindFieldForPath<E, P extends string> = E extends {
+  path: infer Path extends string
+  field: infer Field
+}
+  ? P extends Path
+    ? Field
+    : never
+  : never
+
+type FieldForPath<F extends Fields, P extends string> = string extends keyof F
+  ? SchemaField<FieldProperties>
+  : FindFieldForPath<FieldPathEntries<F>, P>
+
 /**
  * Makes fields partial. (required: false)
  */
@@ -135,8 +216,8 @@ class Schema<F extends Fields = Fields> {
    * Returns a field.
    * @param name
    */
-  getField<N extends keyof F>(name: N): SchemaFields<F>[N] {
-    return this.resolveField(name)
+  getField<N extends string>(name: N & FieldPath<F>): FieldForPath<F, N> {
+    return this.resolveField(name) as FieldForPath<F, N>
   }
 
   /**

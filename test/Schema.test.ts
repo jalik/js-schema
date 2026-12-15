@@ -132,7 +132,10 @@ describe('Schema', () => {
     })
 
     it('should resolve nested field', () => {
-      expect(() => BaseSchema.getField('nested.string')).not.toThrow()
+      expect(BaseSchema.getField('nested.string')).toBe(StringSchema.getField('string'))
+      expect(BaseSchema.getField('nestedArray[0].string')).toBe(StringSchema.getField('string'))
+      expect(BaseSchema.getField('nestedArray[0][string]')).toBe(StringSchema.getField('string'))
+      expect(BaseSchema.getField('array[0]')).toBe(BaseSchema.getField('array'))
     })
   })
 
