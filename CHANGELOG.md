@@ -1,5 +1,11 @@
 # Changelog
 
+## v5.0.2 (2026-12-15)
+
+- fix: fix field resolution when calling `schema.getField`
+- fix: throw a `FieldResolutionError` when calling `schema.getField` with an invalid field path
+- fix: infer nested field types in `schema.getField`
+
 ## v5.0.1 (2026-12-10)
 
 - fix: export TypeScript types that were previously available in the dist path
