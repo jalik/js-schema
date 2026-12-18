@@ -11,6 +11,8 @@ import FieldUnknownError from '../src/errors/FieldUnknownError.js'
 import ValidationError from '../src/errors/ValidationError.js'
 import Schema from '../src/Schema.js'
 
+type IsNever<T> = [T] extends [never] ? true : false
+
 describe('Schema', () => {
   const StringSchema = new Schema({
     string: {
@@ -117,6 +119,20 @@ describe('Schema', () => {
     describe('with valid field name', () => {
       it('should return field properties', () => {
         expect(() => BaseSchema.getField('string')).not.toThrow()
+      })
+    })
+
+    describe('on a single schema field', () => {
+      const singleFieldSchema = new Schema({
+        field: {
+          type: 'string',
+        },
+      })
+
+      it('should not return the never type', () => {
+        const field = singleFieldSchema.getField('field')
+        const isNever: IsNever<typeof field> = false
+        expect(isNever).toBe(false)
       })
     })
 

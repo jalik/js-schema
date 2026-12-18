@@ -10,6 +10,10 @@ const StringSchema = new Schema({
   string: { type: 'string' },
 })
 
+const SingleFieldSchema = new Schema({
+  field: { type: 'string' },
+})
+
 const BaseSchema = new Schema({
   nested: { type: StringSchema },
   nestedArray: { type: 'array', items: { type: StringSchema } },
@@ -19,7 +23,9 @@ const BaseSchema = new Schema({
 type IsEqual<A, B> =
   (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false
 type Assert<T extends true> = T
+type IsNever<T> = [T] extends [never] ? true : false
 
+const singleField = SingleFieldSchema.getField('field')
 const nestedField: SchemaField<{ type: 'string' }> = BaseSchema.getField('nested.string')
 const nestedArrayField: SchemaField<{ type: 'string' }> =
   BaseSchema.getField('nestedArray[0].string')
@@ -29,6 +35,9 @@ const fullyBracketedField: SchemaField<{ type: 'string' }> = BaseSchema.getField
   '[nestedArray][0][string]',
 )
 
+const singleFieldIsNotNever: Assert<IsEqual<IsNever<typeof singleField>, false>> = true
+const singleFieldType: Assert<IsEqual<typeof singleField, typeof SingleFieldSchema.fields.field>> =
+  true
 const nestedFieldType: Assert<IsEqual<typeof nestedField, typeof StringSchema.fields.string>> = true
 const nestedArrayFieldType: Assert<
   IsEqual<typeof nestedArrayField, typeof StringSchema.fields.string>
@@ -42,11 +51,14 @@ BaseSchema.getField('nested.unknown')
 BaseSchema.getField('nestedArray[0].unknown')
 
 void [
+  singleField,
   nestedField,
   nestedArrayField,
   bracketField,
   indexedArrayField,
   fullyBracketedField,
+  singleFieldIsNotNever,
+  singleFieldType,
   nestedFieldType,
   nestedArrayFieldType,
   arrayFieldType,

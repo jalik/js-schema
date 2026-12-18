@@ -216,7 +216,7 @@ class Schema<F extends Fields = Fields> {
    * Returns a field.
    * @param name
    */
-  getField<N extends string>(name: N & FieldPath<F>): FieldForPath<F, N> {
+  getField<N extends FieldPath<F>>(name: N): FieldForPath<F, N> {
     return this.resolveField(name) as FieldForPath<F, N>
   }
 
