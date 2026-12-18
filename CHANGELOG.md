@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.0.3 (2026-12-18)
+
+- fix: infer field types for single-field schemas
+
 ## v5.0.2 (2026-12-15)
 
 - fix: fix field resolution when calling `schema.getField`
