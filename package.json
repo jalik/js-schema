@@ -1,6 +1,6 @@
 {
   "name": "@jalik/schema",
-  "version": "5.0.2",
+  "version": "5.0.3",
   "description": "A utility to validate complex objects using schemas",
   "keywords": [
     "check",
